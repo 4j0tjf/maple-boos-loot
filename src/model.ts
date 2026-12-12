@@ -4,7 +4,64 @@ export const catalog = data as {
   boxes: Record<string, string[]>;
   icons: Record<string, string>;
 };
-export type Member = { name: string; other: boolean; paid: boolean };
+/** level·world·image는 추가할 때 넥슨 API에서 받은 캐릭터 정보. API를 못 쓰면 비어 있다. */
+export type Member = {
+  name: string;
+  other: boolean;
+  paid: boolean;
+  level?: number;
+  world?: string;
+  image?: string;
+};
+/** 넥슨 API 캐릭터 조회 결과(POST action "character"). */
+export type CharacterInfo = {
+  name: string;
+  level: number | null;
+  world: string | null;
+  image: string | null;
+};
+/** 넥슨 캐릭터 이미지 주소만 받는다. */
+export const IMAGE =
+  /^https:\/\/open\.api\.nexon\.com\/static\/maplestory\/[\x21-\x7e]{1,900}$/;
+function validInfo(m: Member) {
+  return (
+    (m.level === undefined ||
+      (Number.isInteger(m.level) && m.level > 0 && m.level <= 300)) &&
+    (m.world === undefined ||
+      (typeof m.world === "string" && m.world.length > 0 && m.world.length <= 20)) &&
+    (m.image === undefined || (typeof m.image === "string" && IMAGE.test(m.image)))
+  );
+}
+/** 판매자와 월드가 둘 다 알려져 있으면 같은 서버·다른 서버를 월드로 정한다. 모르면 직접 고른 값을 둔다. */
+export function withServers<T extends { seller: string; members: Member[] }>(
+  r: T,
+): T {
+  const world = r.members.find((m) => m.name === r.seller)?.world;
+  return {
+    ...r,
+    members: r.members.map((m) =>
+      m.name === r.seller
+        ? { ...m, other: false }
+        : world && m.world
+          ? { ...m, other: m.world !== world }
+          : m,
+    ),
+  };
+}
+/** 1234567890 → "12억 3,456만 7,890" */
+export function kor(n: number) {
+  if (!(n > 0)) return "";
+  const eok = Math.floor(n / 1e8),
+    man = Math.floor((n % 1e8) / 1e4),
+    rest = n % 1e4;
+  return [
+    eok && eok.toLocaleString("ko-KR") + "억",
+    man && man.toLocaleString("ko-KR") + "만",
+    rest && rest.toLocaleString("ko-KR"),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 export type Drop = { name: string; result: string; price: number | null };
 export type Raid = {
   id: string;
@@ -73,6 +130,7 @@ export function validRaid(r: Raid) {
       (m) =>
         typeof m.other === "boolean" &&
         typeof m.paid === "boolean" &&
+        validInfo(m) &&
         (m.name !== r.seller || !m.other),
     ) &&
     r.drops.every(

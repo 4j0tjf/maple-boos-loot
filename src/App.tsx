@@ -5,6 +5,7 @@ import {
   defaults,
   freshRaid,
   rateExpired,
+  type CharacterInfo,
   type Raid,
   type Settings,
 } from "./model";
@@ -244,6 +245,21 @@ export default function BossLoot() {
       work(false);
     }
   }
+  /** 파티원 캐릭터 조회(관리자만). 실패하면 HTTP 상태를 붙여 던진다. */
+  async function lookup(name: string): Promise<CharacterInfo> {
+    const r = await fetch("/api/boss-loot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "character", name }),
+    }).catch(() => null);
+    const v = r ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok)
+      throw Object.assign(
+        Error(v.error || "캐릭터 정보를 가져오지 못했습니다."),
+        { status: r?.status ?? 0 },
+      );
+    return v.character;
+  }
   const visible = snap.raids.filter((r) => matches(r, filter));
   function close() {
     if (!busy) {
@@ -409,6 +425,7 @@ export default function BossLoot() {
           busy={busy}
           error={error}
           close={close}
+          lookup={lookup}
           submit={(raid) => {
             const changed =
               raid.seller !== selected.seller ||

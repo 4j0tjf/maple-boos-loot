@@ -10,6 +10,7 @@ import {
   state,
   viewer,
 } from "./store";
+import { lookupCharacter } from "./nexon";
 const COOKIE = "boss_loot_session";
 const reply = (
   data: unknown,
@@ -70,6 +71,8 @@ export async function handle(req: Request) {
     }
     if (!user) throw new Problem(401, "관리자 로그인이 필요합니다.");
     switch (body.action) {
+      case "character":
+        return reply({ character: await lookupCharacter(body.name) });
       case "save":
         return reply({ raid: saveRaid(body.raid) });
       case "delete":

@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { catalog, validRaid, type Raid } from "./model";
+import {
+  catalog,
+  validRaid,
+  withServers,
+  type CharacterInfo,
+  type Raid,
+} from "./model";
+import { MemberCard, ROLE } from "./People";
 export function Modal({
   title,
   close,
@@ -53,52 +60,110 @@ export function Editor({
   close,
   busy,
   error,
+  lookup,
 }: {
   initial: Raid;
   submit: (r: Raid) => void;
   close: () => void;
   busy: boolean;
   error: string;
+  /** 넥슨 API 캐릭터 조회. 실패하면 status(404: 없는 캐릭터)가 붙은 Error를 던진다. */
+  lookup: (name: string) => Promise<CharacterInfo>;
 }) {
-  const [r, set] = useState<Raid>(structuredClone(initial)),
-    [draft, setDraft] = useState("");
-  function addMember() {
+  const [r, set] = useState<Raid>(() => withServers(structuredClone(initial))),
+    [draft, setDraft] = useState(""),
+    [pending, setPending] = useState<string[]>([]),
+    [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
+  /** 파티원·판매자가 바뀔 때마다 월드로 같은 서버·다른 서버를 다시 정한다. */
+  const update = (change: (r: Raid) => Raid) =>
+    set((current) => withServers(change(current)));
+  const has = (list: Raid["members"], name: string) =>
+    list.some((m) => m.name.toLowerCase() === name.toLowerCase());
+  async function addMember() {
     const name = draft.trim();
-    if (
-      !name ||
-      r.members.length >= 6 ||
-      r.members.some((m) => m.name.toLowerCase() === name.toLowerCase())
-    )
-      return;
-    set({
-      ...r,
-      seller: r.seller || name,
-      members: [...r.members, { name, paid: false, other: false }],
-    });
+    if (!name || r.members.length >= 6 || has(r.members, name)) return;
     setDraft("");
+    setNote(null);
+    update((c) => ({
+      ...c,
+      seller: c.seller || name,
+      members: [...c.members, { name, paid: false, other: false }],
+    }));
+    setPending((p) => [...p, name]);
+    try {
+      const info = await lookup(name);
+      update((c) => {
+        if (!c.members.some((m) => m.name === name)) return c;
+        // 넥슨에 저장된 표기로 맞춘다(영문 대소문자 등).
+        const canonical =
+          info.name &&
+          !c.members.some(
+            (m) =>
+              m.name !== name &&
+              m.name.toLowerCase() === info.name.toLowerCase(),
+          )
+            ? info.name
+            : name;
+        return {
+          ...c,
+          seller: c.seller === name ? canonical : c.seller,
+          members: c.members.map((m) =>
+            m.name === name
+              ? {
+                  name: canonical,
+                  paid: m.paid,
+                  other: m.other,
+                  ...(info.level ? { level: info.level } : {}),
+                  ...(info.world ? { world: info.world } : {}),
+                  ...(info.image ? { image: info.image } : {}),
+                }
+              : m,
+          ),
+        };
+      });
+    } catch (e) {
+      const status = (e as Error & { status?: number }).status;
+      if (status === 404) {
+        update((c) =>
+          c.members.some((m) => m.name === name) ? dropMember(c, name) : c,
+        );
+        // 이름을 고쳐 다시 넣을 수 있게 입력칸에 돌려놓는다(새로 입력 중이면 두고).
+        setDraft((d) => d || name);
+        setNote({ text: (e as Error).message, error: true });
+      } else
+        setNote({
+          text:
+            (e as Error).message +
+            " 이름만 추가했습니다. 배지를 눌러 같은 서버·다른 서버를 직접 고르세요.",
+          error: false,
+        });
+    } finally {
+      setPending((p) => p.filter((x) => x !== name));
+    }
   }
-  function remove(name: string) {
-    const members = r.members.filter((m) => m.name !== name),
-      seller = r.seller === name ? (members[0]?.name ?? "") : r.seller;
-    set({
-      ...r,
-      seller,
-      members: members.map((m) =>
-        m.name === seller ? { ...m, other: false } : m,
-      ),
-    });
+  function dropMember(c: Raid, name: string): Raid {
+    const members = c.members.filter((m) => m.name !== name);
+    return {
+      ...c,
+      seller: c.seller === name ? (members[0]?.name ?? "") : c.seller,
+      members,
+    };
   }
+  const sellerWorld = r.members.find((m) => m.name === r.seller)?.world;
+  const counts = { same: 0, other: 0 };
+  for (const m of r.members)
+    if (m.name !== r.seller) counts[m.other ? "other" : "same"]++;
   const options = catalog.bosses[r.boss][r.level];
   function changeBoss(boss: string, level: string) {
-    set({
-      ...r,
+    update((c) => ({
+      ...c,
       boss,
       level,
       drops:
-        boss === r.boss
-          ? r.drops.filter((d) => catalog.bosses[boss][level].includes(d.name))
+        boss === c.boss
+          ? c.drops.filter((d) => catalog.bosses[boss][level].includes(d.name))
           : [],
-    });
+    }));
   }
   return (
     <Modal title={r.version ? "파티격 수정" : "파티격 추가"} close={close}>
@@ -108,7 +173,10 @@ export function Editor({
           <input
             type="date"
             value={r.date}
-            onChange={(e) => set({ ...r, date: e.target.value })}
+            onChange={(e) => {
+              const date = e.target.value;
+              update((c) => ({ ...c, date }));
+            }}
           />
         </label>
         <fieldset>
@@ -138,50 +206,77 @@ export function Editor({
               추가
             </button>
           </div>
-          {r.members.map((m) => (
-            <div className="loot-member" key={m.name}>
-              <strong>{m.name}</strong>
-              <label>
-                <input
-                  type="radio"
-                  checked={r.seller === m.name}
-                  onChange={() =>
-                    set({
-                      ...r,
-                      seller: m.name,
-                      members: r.members.map((p) =>
-                        p.name === m.name ? { ...p, other: false } : p,
-                      ),
-                    })
-                  }
-                />
-                판매자
-              </label>
-              {m.name !== r.seller && (
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={m.other}
-                    onChange={(e) =>
-                      set({
-                        ...r,
-                        members: r.members.map((p) =>
-                          p === m ? { ...p, other: e.target.checked } : p,
-                        ),
-                      })
-                    }
-                  />
-                  다른 서버
-                </label>
-              )}
-              <button
-                aria-label={m.name + " 삭제"}
-                onClick={() => remove(m.name)}
-              >
-                ×
-              </button>
-            </div>
-          ))}
+          <p className="loot-hint">
+            Enter를 누르면 넥슨 API로 캐릭터를 찾아 추가합니다. 카드를 누르면
+            판매자가 바뀌고, 같은 서버·다른 서버는 판매자와 월드를 비교해
+            정합니다.
+          </p>
+          {note && (
+            <p
+              role={note.error ? "alert" : "status"}
+              className={note.error ? "" : "loot-note"}
+            >
+              {note.text}
+            </p>
+          )}
+          {r.members.length > 0 && (
+            <>
+              <p className="loot-progress">
+                판매자 {r.seller || "없음"} · 같은 서버 {counts.same}명 · 다른
+                서버 {counts.other}명
+              </p>
+              <div className="loot-people">
+                {r.members.map((m) => {
+                  const manual =
+                    m.name !== r.seller && !(sellerWorld && m.world);
+                  return (
+                    <MemberCard
+                      key={m.name}
+                      m={m}
+                      seller={r.seller}
+                      loading={pending.includes(m.name)}
+                      pick={() => update((c) => ({ ...c, seller: m.name }))}
+                      badge={
+                        manual && !pending.includes(m.name) ? (
+                          <button
+                            type="button"
+                            className="loot-badge"
+                            aria-label={
+                              m.name +
+                              " 서버: " +
+                              ROLE[m.other ? "other" : "same"] +
+                              " (눌러서 바꾸기)"
+                            }
+                            onClick={() =>
+                              update((c) => ({
+                                ...c,
+                                members: c.members.map((p) =>
+                                  p.name === m.name
+                                    ? { ...p, other: !p.other }
+                                    : p,
+                                ),
+                              }))
+                            }
+                          >
+                            {ROLE[m.other ? "other" : "same"]} ⇄
+                          </button>
+                        ) : undefined
+                      }
+                    >
+                      <button
+                        type="button"
+                        className="loot-person-remove"
+                        aria-label={m.name + " 빼기"}
+                        onClick={() => update((c) => dropMember(c, m.name))}
+                      >
+                        ×
+                      </button>
+                    </MemberCard>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </fieldset>
         <div className="loot-fields">
           <label>
@@ -223,12 +318,12 @@ export function Editor({
                   key={name}
                   aria-pressed={selected}
                   onClick={() =>
-                    set({
-                      ...r,
-                      drops: selected
-                        ? r.drops.filter((d) => d.name !== name)
-                        : [...r.drops, { name, result: "", price: null }],
-                    })
+                    update((c) => ({
+                      ...c,
+                      drops: c.drops.some((d) => d.name === name)
+                        ? c.drops.filter((d) => d.name !== name)
+                        : [...c.drops, { name, result: "", price: null }],
+                    }))
                   }
                 >
                   <Icon name={name} />
@@ -249,18 +344,18 @@ export function Editor({
                     key={n}
                     aria-pressed={n === d.result}
                     onClick={() =>
-                      set({
-                        ...r,
-                        drops: r.drops.map((drop) =>
-                          drop === d
+                      update((c) => ({
+                        ...c,
+                        drops: c.drops.map((drop) =>
+                          drop.name === d.name
                             ? {
                                 ...drop,
                                 result: n,
-                                price: n === d.result ? d.price : null,
+                                price: n === drop.result ? drop.price : null,
                               }
                             : drop,
                         ),
-                      })
+                      }))
                     }
                   >
                     {n && <Icon name={n} />} {n || "미개봉"}
@@ -274,7 +369,7 @@ export function Editor({
           <button onClick={close}>취소</button>
           <button
             className="primary"
-            disabled={!validRaid(r) || busy}
+            disabled={!validRaid(r) || busy || pending.length > 0}
             onClick={() => submit(r)}
           >
             {r.version ? "저장" : "파티격 추가"}

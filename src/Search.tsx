@@ -286,7 +286,10 @@ function BossFilter({
       className="loot-boss-filter"
       ref={root}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        // 탭으로 밖에 나갈 때만 닫는다. 보스 이름(label)을 누르면 포커스 대상이 없어 relatedTarget이 비고,
+        // 바깥을 누른 경우는 pointerdown 처리에서 닫는다.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
       }}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
@@ -320,26 +323,40 @@ function BossFilter({
           aria-label="보스 선택"
           className="loot-boss-choices"
         >
-          <button type="button" onClick={() => change([])}>
-            선택 해제
-          </button>
-          {Object.keys(catalog.bosses).map((name) => (
-            <label key={name}>
-              <input
-                type="checkbox"
-                checked={selected.includes(name)}
-                onChange={(e) =>
-                  change(
-                    e.target.checked
-                      ? [...selected, name]
-                      : selected.filter((b) => b !== name),
-                  )
-                }
-              />
-              <Portrait name={name} />
-              {name}
-            </label>
-          ))}
+          <div className="loot-boss-list">
+            {Object.keys(catalog.bosses).map((name) => (
+              <label key={name} className="loot-boss-option">
+                <Portrait name={name} />
+                <span className="loot-boss-name">{name}</span>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(name)}
+                  onChange={(e) =>
+                    change(
+                      e.target.checked
+                        ? [...selected, name]
+                        : selected.filter((b) => b !== name),
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <div className="loot-boss-actions">
+            <button type="button" onClick={() => change([])}>
+              선택 해제
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setOpen(false);
+                trigger.current?.focus();
+              }}
+            >
+              적용
+            </button>
+          </div>
         </div>
       )}
     </div>
