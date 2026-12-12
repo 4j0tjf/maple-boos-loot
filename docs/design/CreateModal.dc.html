@@ -46,24 +46,27 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #b842
       <div style="display:flex;flex-direction:column;gap:6px">
         <label for="member-input" style="font-size:13px;font-weight:600">파티원 <span style="font-weight:400;color:#56667a">{{memberCount}}/6명 · {{memberSummary}}</span></label>
         <input id="member-input" type="text" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" disabled="{{full}}" placeholder="{{memberPlaceholder}}" autocomplete="off" style="min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:15px;color:#1e293b;background:#fff">
-        <span style="font-size:12px;color:#56667a">Enter마다 목록에 추가됩니다(같은 이름은 한 번만, 최대 6명). 처음 넣은 사람이 판매자가 되며, 판매자는 다른 사람으로 바꿀 수 있습니다.</span>
-        <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-if value="{{hasError}}" hint-placeholder-val="{{ false }}">
+          <span role="alert" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#b91c1c">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>{{error}}</span>
+        </sc-if>
+        <span style="font-size:12px;line-height:1.6;color:#56667a">Enter를 누르면 넥슨 Open API로 캐릭터를 찾아 이미지·레벨·월드를 보여 줍니다(최대 6명). 카드를 누르면 판매자로 바뀌고, 판매자와 월드가 다르면 ‘다른 서버’로 자동 표시됩니다. 예시: ‘없는캐릭터’를 넣으면 못 찾은 경우를 볼 수 있습니다.</span>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:9px">
           <sc-for list="{{members}}" as="m" hint-placeholder-count="3">
-            <div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 4px 4px 12px;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;{{m.rowStyle}}">
-              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.name}}</span>
-              <button type="button" onClick="{{m.makeSeller}}" aria-pressed="{{m.sellerPressed}}" aria-label="{{m.sellerLabel}}" style="min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;{{m.sellerStyle}}">{{m.sellerText}}</button>
-              <sc-if value="{{m.notSeller}}" hint-placeholder-val="{{ true }}">
-                <div role="radiogroup" aria-label="{{m.serverLabel}}" style="display:flex;gap:2px;padding:2px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb">
-                  <button type="button" role="radio" aria-checked="{{m.sameChecked}}" onClick="{{m.setSame}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:12px;cursor:pointer;{{m.sameStyle}}">같은 서버</button>
-                  <button type="button" role="radio" aria-checked="{{m.otherChecked}}" onClick="{{m.setOther}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:12px;cursor:pointer;{{m.otherStyle}}">다른 서버</button>
-                </div>
-              </sc-if>
-              <sc-if value="{{m.isSeller}}" hint-placeholder-val="{{ false }}">
-                <span style="padding:0 8px;font-size:12px;color:#56667a">분배하는 사람</span>
-              </sc-if>
-              <button type="button" onClick="{{m.remove}}" aria-label="{{m.removeLabel}}" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <div style="position:relative;display:flex;align-items:center;height:64px;box-sizing:border-box;border-radius:12px;{{m.cardStyle}}">
+              <button type="button" onClick="{{m.makeSeller}}" aria-pressed="{{m.sellerPressed}}" aria-label="{{m.sellerLabel}}" style="flex:1;min-width:0;height:100%;padding:0 0 0 12px;border:0;border-radius:12px 0 0 12px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px">
+                <span title="캐릭터 이미지 (API)" style="width:40px;height:40px;flex:none;border-radius:999px;display:grid;place-items:center;overflow:hidden;{{m.avatarStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c1.4-4.4 4.6-6.6 8.5-6.6s7.1 2.2 8.5 6.6z"/></svg></span>
+                <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.name}}</span>
+                  <span class="num" style="font-size:12px;color:#56667a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.lvText}}<span style="{{m.worldStyle}}">{{m.world}}</span></span>
+                </span>
               </button>
+              <button type="button" onClick="{{m.remove}}" aria-label="{{m.removeLabel}}" style="width:32px;height:32px;flex:none;margin-right:6px;border:0;border-radius:8px;background:transparent;color:#56667a;cursor:pointer;display:grid;place-items:center">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+              <sc-if value="{{m.hasBadge}}" hint-placeholder-val="{{ true }}">
+                <span style="position:absolute;top:-9px;left:12px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;{{m.badgeStyle}}">{{m.badge}}</span>
+              </sc-if>
             </div>
           </sc-for>
         </div>
@@ -141,20 +144,41 @@ var CARD_ON = 'border:1px solid #1e293b;background:#1e293b;color:#f1f4f8;';
 var CARD_OFF = 'border:1px solid #e2e8f0;background:#fff;color:#1e293b;';
 var SEG_ON = 'background:#1e293b;color:#f1f4f8;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);';
 var SEG_OFF = 'background:transparent;color:#475569;';
-var ICONS = {}; // 아이콘은 서버 PC의 WZ 추출본으로 추후 채움
+var ICONS = {};
+// 넥슨 Open API 대신 쓰는 예시 데이터. 실제로는 캐릭터명 → ocid → 캐릭터 기본 정보(이미지·레벨·월드)
+var CHARS = { '초코우유': { level: 287, world: '스카니아' }, '바닐라라떼': { level: 281, world: '스카니아' }, '새벽세시': { level: 276, world: '루나' }, '빵야빵야': { level: 290, world: '스카니아' } };
+var WORLDS = ['스카니아', '스카니아', '루나', '엘리시움', '크로아'];
+function lookup(name) {
+  if (name.indexOf('없는') === 0) return null;
+  if (CHARS[name]) return CHARS[name];
+  var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973;
+  return { level: 260 + h % 36, world: WORLDS[h % WORLDS.length] };
+} // 아이콘은 서버 PC의 WZ 추출본으로 추후 채움
 var PICK_ON = 'border:1px solid #b8421a;background:#f8ece7;color:#b8421a;font-weight:600;';
 var PICK_OFF = 'border:1px solid #e2e8f0;background:#fff;color:#475569;font-weight:500;';
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { date: '2026-12-11', members: [{ name: '초코우유', server: 'same' }, { name: '바닐라라떼', server: 'same' }, { name: '새벽세시', server: 'other' }], seller: '초코우유', draft: '', bossId: 'seren', diff: '하드', picked: ['미트라의 분노 선택 상자'] };
+    this.state = { date: '2026-12-11', members: [{ name: '초코우유', info: CHARS['초코우유'] }, { name: '바닐라라떼', info: CHARS['바닐라라떼'] }, { name: '새벽세시', info: CHARS['새벽세시'] }], seller: '초코우유', draft: '', error: '', bossId: 'seren', diff: '하드', picked: ['미트라의 분노 선택 상자'] };
   }
   addMember() {
     var name = (this.state.draft || '').trim();
     var list = this.state.members;
     if (!name || list.length >= 6) return;
-    if (list.some(function (m) { return m.name === name; })) { this.setState({ draft: '' }); return; }
-    this.setState({ members: list.concat([{ name: name, server: 'same' }]), seller: this.state.seller || name, draft: '' });
+    if (list.some(function (m) { return m.name === name; })) { this.setState({ draft: '', error: '' }); return; }
+    var self = this;
+    this.setState({ members: list.concat([{ name: name, info: null }]), seller: this.state.seller || name, draft: '', error: '' });
+    setTimeout(function () {
+      var info = lookup(name);
+      if (!self.state.members.some(function (m) { return m.name === name; })) return;
+      if (!info) {
+        var rest = self.state.members.filter(function (m) { return m.name !== name; });
+        self.setState({ members: rest, seller: self.state.seller === name ? (rest[0] ? rest[0].name : '') : self.state.seller,
+          draft: name, error: '‘' + name + '’ 캐릭터를 찾을 수 없습니다. 이름을 다시 확인해 주세요.' });
+        return;
+      }
+      self.setState({ members: self.state.members.map(function (m) { return m.name === name ? { name: name, info: info } : m; }) });
+    }, 700);
   }
   renderVals() {
     var s = this.state;
@@ -162,28 +186,29 @@ class Component extends DCLogic {
     var boss = BOSSES.filter(function (b) { return b.id === s.bossId; })[0];
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.date || '');
     var weekday = m ? WEEK[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + '요일' : '날짜를 고르세요';
-    var setServer = function (name, v) { self.setState({ members: self.state.members.map(function (x) { return x.name === name ? { name: x.name, server: v } : x; }) }); };
+    var sellerRec = s.members.filter(function (x) { return x.name === s.seller; })[0];
+    var sellerWorld = sellerRec && sellerRec.info ? sellerRec.info.world : '';
+    var kindOf = function (mm) { return mm.name === s.seller ? 'seller' : !mm.info || !sellerWorld ? 'wait' : mm.info.world === sellerWorld ? 'same' : 'other'; };
     var members = s.members.map(function (mm) {
-      var name = mm.name, isSeller = name === s.seller, same = mm.server === 'same';
-      return { name: name, isSeller: isSeller, notSeller: !isSeller,
-        rowStyle: isSeller ? 'background:#f6f8fb;' : 'background:#fff;',
-        sellerText: isSeller ? '판매자' : '판매자로', sellerPressed: isSeller ? 'true' : 'false', sellerLabel: name + ' 판매자로 지정',
-        sellerStyle: isSeller ? 'border:1px solid #1e293b;background:#1e293b;color:#f1f4f8;font-weight:600;' : 'border:1px solid #e2e8f0;background:#fff;color:#475569;',
+      var name = mm.name, kind = kindOf(mm), loading = !mm.info;
+      var badge = { seller: ['판매자', 'background:#1e293b;color:#f1f4f8;'], same: ['같은 서버', 'background:#e8eefc;color:#1d4ed8;'], other: ['다른 서버', 'background:#f8ece7;color:#b8421a;'], wait: ['', ''] }[kind];
+      return { name: name,
+        lvText: loading ? '캐릭터 정보 불러오는 중…' : 'Lv.' + mm.info.level + ' · ', world: loading ? '' : mm.info.world,
+        worldStyle: kind === 'other' ? 'color:#b8421a;font-weight:600;' : '',
+        avatarStyle: loading ? 'background:#f1f4f8;color:#cbd5e1;' : 'background:#e9eef5;color:#94a3b8;',
+        cardStyle: kind === 'seller' ? 'border:1px solid #b8421a;background:#fbf1ec;' : 'border:1px solid #e2e8f0;background:#fff;',
+        hasBadge: !!badge[0], badge: badge[0], badgeStyle: badge[1],
+        sellerPressed: kind === 'seller' ? 'true' : 'false', sellerLabel: name + (kind === 'seller' ? ' (판매자)' : ' 판매자로 지정'),
         makeSeller: function () { self.setState({ seller: name }); },
-        serverLabel: name + ' 서버',
-        sameChecked: same ? 'true' : 'false', otherChecked: same ? 'false' : 'true',
-        sameStyle: same ? 'background:#e8eefc;color:#1d4ed8;font-weight:600;' : 'background:transparent;color:#475569;',
-        otherStyle: same ? 'background:transparent;color:#475569;' : 'background:#f8ece7;color:#b8421a;font-weight:600;',
-        setSame: function () { setServer(name, 'same'); }, setOther: function () { setServer(name, 'other'); },
         removeLabel: name + ' 빼기',
         remove: function () {
           var rest = self.state.members.filter(function (x) { return x.name !== name; });
           self.setState({ members: rest, seller: self.state.seller === name ? (rest[0] ? rest[0].name : '') : self.state.seller });
         } };
     });
-    var others = s.members.filter(function (x) { return x.name !== s.seller; });
-    var sameN = others.filter(function (x) { return x.server === 'same'; }).length;
-    var memberSummary = s.members.length ? '판매자 ' + (s.seller || '없음') + ' · 같은 서버 ' + sameN + '명 · 다른 서버 ' + (others.length - sameN) + '명' : '아직 없음';
+    var kinds = s.members.map(kindOf);
+    var sameN = kinds.filter(function (k) { return k === 'same'; }).length, otherN = kinds.filter(function (k) { return k === 'other'; }).length;
+    var memberSummary = s.members.length ? '판매자 ' + (s.seller || '없음') + ' · 같은 서버 ' + sameN + '명 · 다른 서버 ' + otherN + '명' : '아직 없음';
     var bosses = BOSSES.map(function (b) {
       var on = b.id === s.bossId;
       return { name: b.name, meta: 'Lv.' + b.level + ' · ' + b.diffs.join('/'), checked: on ? 'true' : 'false', style: on ? CARD_ON : CARD_OFF,
@@ -207,13 +232,14 @@ class Component extends DCLogic {
       date: s.date, weekday: weekday,
       onDate: function (e) { self.setState({ date: e.target.value }); },
       draft: s.draft,
-      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      onDraft: function (e) { self.setState({ draft: e.target.value, error: '' }); },
+      hasError: !!s.error, error: s.error,
       onKey: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) { e.preventDefault(); self.addMember(); } },
       members: members, memberCount: s.members.length, memberSummary: memberSummary, full: s.members.length >= 6,
       memberPlaceholder: s.members.length >= 6 ? '최대 6명까지 넣을 수 있어요' : '캐릭터명 입력 후 Enter',
       bosses: bosses, hasBoss: !!boss, noBoss: !boss,
       diffs: diffs, items: items, itemCount: s.picked.length,
-      addDisabled: missing.length > 0,
+      addDisabled: missing.length > 0 || s.members.some(function (x) { return !x.info; }),
       hint: missing.length ? missing.join(', ') + '을(를) 채우면 추가할 수 있어요' : '추가하면 목록 맨 위에 ‘판매 전’으로 들어갑니다'
     };
   }
