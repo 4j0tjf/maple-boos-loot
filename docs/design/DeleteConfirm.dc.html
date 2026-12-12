@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>삭제 확인 모달</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#b8421a}a:hover{color:#8f3313}
+button:focus-visible,a:focus-visible{outline:2px solid #b8421a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:520px;height:380px;box-sizing:border-box;padding:28px 24px;background:rgba(15,23,42,0.5);font-family:'Geist','Noto Sans KR',system-ui,sans-serif;color:#1e293b;display:flex;align-items:center;justify-content:center">
+  <section role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc" style="width:440px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 20px 48px rgba(15,23,42,0.22);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="width:40px;height:40px;border-radius:12px;background:#fdecec;color:#b91c1c;display:grid;place-items:center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      </span>
+      <h2 id="del-title" style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">이 파티격을 삭제할까요?</h2>
+    </div>
+    <div style="padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f6f8fb;font-size:13px;line-height:1.6;color:#475569">
+      <strong style="color:#1e293b">선택받은 세렌 하드</strong> · 12월 11일 (금) · 파티원 3명<br>
+      미트라의 분노 선택 상자, 익셉셔널 해머 (얼굴장식)
+    </div>
+    <p id="del-desc" style="margin:0;font-size:13px;color:#b91c1c;line-height:1.6">이 페이지를 보는 모든 사람에게서 사라지며, 입력한 판매가와 분배 체크도 함께 지워집니다. 되돌릴 수 없습니다.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font-size:14px;font-weight:500;color:#475569;text-decoration:none">취소</a>
+      <a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:#b91c1c;color:#fff;font-size:14px;font-weight:600;text-decoration:none">삭제</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":520,"height":380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

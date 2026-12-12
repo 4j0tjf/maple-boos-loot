@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기획 노트 — 규칙과 계산식</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f1f4f8}
+a{color:#b8421a}a:hover{color:#8f3313}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;font-size:13px;line-height:1.6}
+.t thead th{background:#f6f8fb;font-size:12px;font-weight:600;color:#475569}
+.t tbody th{font-weight:600}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="font-family:'Geist','Noto Sans KR',system-ui,sans-serif;color:#1e293b;background:#f1f4f8;box-sizing:border-box;padding:48px 24px 72px">
+<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+
+  <header style="display:flex;flex-direction:column;gap:6px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <span style="font-size:12px;font-weight:600;color:#b8421a">메라이프 · 파티격 분배</span>
+    <h1 style="margin:0;font-size:30px;font-weight:800;letter-spacing:-0.025em">기획 노트 — 규칙, 계산식, 확인이 필요한 결정</h1>
+    <p style="margin:0;font-size:15px;color:#475569;line-height:1.7">보스 파티격을 끝낸 뒤 나온 물욕템을 <b style="color:#1e293b">기록 → 판매가 입력 → 분배 → 완료</b>까지 한 페이지에서 관리합니다. 메라이프(19991115.xyz)의 새 메뉴 ‘파티격 분배’로 들어가는 것을 전제로 그 사이트의 색·글꼴·카드 모양을 따랐습니다. 게임 규칙은 공식 가이드에서 2026년 12월 11일에 확인했습니다.</p>
+  </header>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">1. 화면과 <span style="color:#b8421a">동작</span></h2>
+    <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.8;color:#334155">
+      <li><b>메인(공유 페이지)</b> — 로그인 없이 링크로 들어온 모든 사람이 같은 목록을 보고 검색할 수 있습니다. 위에서부터 ‘파티격 추가’ 버튼(관리자만), 정산 설정과 파티격 검색(가로로 나란히, 각각 절반 너비), 파티격 목록 순서입니다.</li>
+      <li><b>관리자 로그인</b> — 상단 메뉴 오른쪽 ‘관리자 로그인’. admin 계정으로 로그인해야 추가·수정·삭제·판매가 입력·분배 체크·정산 설정 변경을 할 수 있습니다. 로그인하지 않은 사람에게는 이 버튼과 입력칸이 보이지 않고 값만 글자로 보입니다.</li>
+      <li><b>정산 설정</b> — 경매장 수수료(3%/5%), 관세 메포 비율(1억 메소 = n,nnn 메포, 직접 입력), 관세 처리 방식(기본 ‘분배금에서 빼기’). 페이지 전체에 한 번만 입력하고 모든 카드 계산에 함께 쓰입니다. 비율 옆에 입력한 시각을 보여 주고, 다음 날 오전 10시가 지나면 새로 입력하라는 안내를 띄웁니다.</li>
+      <li><b>추가 모달</b> — 진행 날짜(기본값 오늘, 기간 검색에 쓰임), 파티원(캐릭터명 입력 후 Enter마다 추가, 빈 값·같은 이름·한글 조합 중 Enter는 무시, 최대 6명. 처음 넣은 사람이 판매자이고 바꿀 수 있으며, 나머지 파티원마다 같은 서버/다른 서버를 고름), 보스(세렌부터 9종), 난이도(선택), 물욕템(여러 개). 날짜·파티원 1명·보스·물욕템 1개 이상이면 ‘추가’가 켜집니다.</li>
+      <li><b>카드</b> — 물욕템마다 판매가 입력칸이 있고, 입력 즉시 1인 분배금(같은 서버에 줄 금액)과 다른 서버 파티원의 옥션 등록가·관세 메포를 계산합니다. 판매가를 모르는 아이템은 계산에서 빠지고 “판매가 입력 1/2”처럼 표시합니다.</li>
+      <li><b>수정</b> — 추가 모달을 그대로 쓰되 제목 ‘파티격 수정’, 기존 값이 채워진 상태, 버튼 ‘저장’.</li>
+      <li><b>삭제</b> — 확인 모달에서 한 번 더 확인합니다. 모두에게서 사라지고 되돌릴 수 없다는 점을 알립니다.</li>
+    </ol>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">2. 상태 <span style="color:#b8421a">흐름</span></h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px">
+      <span style="padding:4px 12px;border-radius:999px;background:#e9eef5;color:#475569;font-weight:600">판매 전</span>
+      <span aria-hidden="true" style="color:#56667a">→</span>
+      <span style="padding:4px 12px;border-radius:999px;background:#fdf3e3;color:#92580a;font-weight:600">분배 중</span>
+      <span aria-hidden="true" style="color:#56667a">→</span>
+      <span style="padding:4px 12px;border-radius:999px;background:#e3f3ec;color:#047857;font-weight:600">완료</span>
+    </div>
+    <p style="margin:0;font-size:14px;line-height:1.7;color:#334155">판매가가 하나라도 입력되면 ‘분배 중’, 판매자를 뺀 파티원 모두에게 분배 체크를 하면 ‘완료’로 바뀌고 카드가 접힙니다. 분배 체크와 완료 처리는 기획안의 ‘완료’ 단계를 위한 제안입니다.</p>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">3. 검색 <span style="color:#b8421a">규칙</span></h2>
+    <p style="margin:0;font-size:14px;line-height:1.7;color:#334155">검색 카드는 정산 설정 옆 절반 너비에 두 줄로 모든 조건을 담습니다. 1줄: 기간 · 보스명, 2줄: 파티원명 · 상태. 조건을 바꾸는 즉시 목록이 걸러지고 목록 제목 옆에 ‘N건’과 고른 조건이 보입니다. 서로 다른 조건은 모두 만족해야 하며(그리고), 결과가 없으면 ‘조건 초기화’ 버튼이 있는 빈 화면을 보여 줍니다. 드롭다운은 한 번에 하나만 열립니다. 목록은 최근 진행일 순이며, 누구나 검색할 수 있습니다.</p>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:16%">조건</th>
+        <th scope="col" style="width:42%">입력 방식</th>
+        <th scope="col" style="width:42%">맞는 파티격</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">기간</th><td>드롭다운. 빠른 선택(오늘 · 최근 7일 · 이번 달 · 전체 기간)과 시작일 ~ 종료일(년 월 일) 입력. 닫힌 상태에서는 ‘2026.12.05 ~ 2026.12.11’처럼 표시</td><td>진행 날짜가 기간 안(시작일·종료일 포함)인 파티격. 한쪽만 넣으면 그 날짜 이후 또는 이전 전부</td></tr>
+        <tr><th scope="row">보스명</th><td>드롭다운. 9종 체크 목록, 여러 개 선택. 닫힌 상태에서는 ‘선택받은 세렌 외 1’과 선택 수 표시, ‘선택 해제’ 버튼</td><td>고른 보스 <b>중 하나</b>인 파티격</td></tr>
+        <tr><th scope="row">파티원명</th><td>추가 모달과 같은 방식: 이름 입력 후 Enter마다 칩으로 추가, ×로 빼기, 빈 입력칸에서 Backspace는 마지막 칩 빼기</td><td>입력한 이름이 <b>모두</b> 들어간 파티격. 이름 일부만 맞아도 찾고, 영문 대소문자는 구분하지 않습니다.</td></tr>
+        <tr><th scope="row">상태</th><td>드롭다운. 상태 전체 / 판매 전 / 분배 중 / 완료 중 하나</td><td>그 상태인 파티격</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#56667a">요일 버튼과 파티원 수 조건은 빼고, 요일은 기간 선택으로 바꿨습니다. 제안: 검색 조건을 주소(URL)에 담아 두면 같은 검색 화면을 링크로 보낼 수 있습니다.</p>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">4. 보스와 <span style="color:#b8421a">물욕템 목록</span></h2>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#334155">보스, 입장 레벨, 난이도, 보상은 공식 가이드 <a href="https://maplestory.nexon.com/Guide/N23GameInformation/Articles/459" target="_blank" rel="noopener noreferrer">[보스] 보스별 주요 보상</a>에서 확인했습니다. ‘물욕템’은 공식 용어가 아니므로, 주요 보상 중 큐브·보스 반지 상자·솔 에르다의 기운·연마석·소울 에테르를 빼고 보스 고유 아이템을 후보로 골랐습니다.</p>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#334155"><b>아이템 아이콘</b>: 지금은 모든 아이템의 아이콘 자리를 점선 빈칸으로 둡니다. 아이콘은 서버 PC에 있는 WZ 추출본으로 나중에 따로 넣습니다.</p>
+    <div style="overflow-x:auto">
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:16%">보스</th>
+        <th scope="col" style="width:10%">입장 레벨</th>
+        <th scope="col" style="width:18%">난이도</th>
+        <th scope="col" style="width:56%">물욕템 후보</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">선택받은 세렌</th><td>260</td><td>노멀·하드·익스트림</td><td>미트라의 분노 선택 상자, 미트라의 코어 젬스톤, 데이브레이크 펜던트, 익셉셔널 해머 (얼굴장식)</td></tr>
+        <tr><th scope="row">감시자 칼로스</th><td>265</td><td>이지·노멀·카오스·익스트림</td><td>남겨진 칼로스의 의지, 남겨진 칼로스의 의지 조각, 의지의 에테르넬 방어구 상자, 익셉셔널 해머 (눈장식), 니키로이드</td></tr>
+        <tr><th scope="row">최초의 대적자</th><td>270</td><td>이지·노멀·하드·익스트림</td><td>불멸의 유산, 이어진 고대의 결의, 고대의 에테르넬 방어구 상자, 익셉셔널 해머 (훈장), 대적자로이드</td></tr>
+        <tr><th scope="row">카링</th><td>275</td><td>이지·노멀·하드·익스트림</td><td>뒤엉킨 흉수의 고리, 흉수의 에테르넬 방어구 상자, 혼돈의 칠흑 장신구 상자, 익셉셔널 해머 (귀고리), 카링로이드</td></tr>
+        <tr><th scope="row">벨로나</th><td>280</td><td>이지·노멀·하드</td><td>굶주리는 핏빛 원혼, 저주받은 원혼의 잔재, 광기의 에테르넬 방어구 상자, 혼돈의 칠흑 장신구 상자, 벨로나로이드</td></tr>
+        <tr><th scope="row">찬란한 흉성</th><td>280</td><td>노멀·하드</td><td>황홀한 악몽, 황홀한 환상의 단편, 황홀한 환상의 단편 조각, 환상의 에테르넬 방어구 상자, 혼돈의 칠흑 장신구 상자, 흉성 로이드</td></tr>
+        <tr><th scope="row">림보</th><td>285</td><td>노멀·하드·익스트림</td><td>근원의 속삭임, 왜곡된 욕망의 결정, 욕망의 에테르넬 방어구 상자, 익셉셔널 해머 (포켓), 혼돈의 칠흑 장신구 상자, 림보로이드</td></tr>
+        <tr><th scope="row">발드릭스</th><td>290</td><td>노멀·하드·익스트림</td><td>죽음의 맹세, 영원한 충성의 흔적, 맹세의 에테르넬 방어구 상자, 익셉셔널 해머 (펜던트), 혼돈의 칠흑 장신구 상자, 발드릭스로이드</td></tr>
+        <tr><th scope="row">유피테르</th><td>295</td><td>노멀·하드</td><td>오만의 원죄, 뒤틀린 갈망의 편린, 갈망의 에테르넬 방어구 상자, 혼돈의 칠흑 장신구 상자, 유피테르로이드</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">5. 분배 <span style="color:#b8421a">계산식</span></h2>
+    <p style="margin:0;font-size:14px;line-height:1.7;color:#334155">판매가에서 경매장 수수료를 뺀 실수령을 인원수로 똑같이 나눕니다. 같은 서버 파티원에게는 1인 분배금을 그대로 주고, 다른 서버 파티원은 옥션에 아이템을 올리고 판매자가 그 아이템을 사는 방식으로 받습니다. 다른 월드 아이템을 살 때 붙는 관세 10%는 메포로 빠지므로, 정산 설정의 <b>‘1억 메소 = n,nnn 메포’</b> 비율로 관세가 몇 메포인지 함께 계산합니다.</p>
+    <table class="t num">
+      <thead><tr>
+        <th scope="col" style="width:26%">값</th>
+        <th scope="col" style="width:38%">식</th>
+        <th scope="col" style="width:36%">예시 (판매가 10억, 3명, 1억 메소 = 2,200 메포)</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">실수령</th><td>판매가 × (1 − 경매장 수수료 3%)</td><td>970,000,000 메소</td></tr>
+        <tr><th scope="row">1인 분배금 (n분의 1)</th><td>실수령 ÷ 인원</td><td>323,333,333 메소</td></tr>
+        <tr><th scope="row">같은 서버 파티원에게 줄 금액</th><td>1인 분배금</td><td>323,333,333 메소</td></tr>
+        <tr><th scope="row">다른 서버 옥션 등록가</th><td>1인 분배금 ÷ 1.1</td><td>293,939,393 메소</td></tr>
+        <tr><th scope="row">관세 (메소 가치)</th><td>등록가 × 10%</td><td>29,393,939 메소</td></tr>
+        <tr><th scope="row">관세 (메포)</th><td>관세 메소 가치 × 비율 ÷ 1억, 올림, 최소 10</td><td>647 메포</td></tr>
+        <tr><th scope="row">판매자가 내는 것</th><td>등록가 메소 + 관세 메포</td><td>293,939,393 메소 + 647 메포</td></tr>
+        <tr><th scope="row">판매자에게 남는 메소</th><td>1인 분배금 − 등록가 (쓴 메포를 메소로 보전)</td><td>29,393,940 메소</td></tr>
+        <tr><th scope="row">다른 서버 파티원 실수령</th><td>등록가 × (1 − 본인 판매 수수료)</td><td>285,121,211 메소</td></tr>
+      </tbody>
+    </table>
+    <table class="t num">
+      <thead><tr>
+        <th scope="col" style="width:26%">관세 처리 (정산 설정)</th>
+        <th scope="col" style="width:38%">등록가와 관세</th>
+        <th scope="col" style="width:36%">판매자가 내는 것 (같은 예시)</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">분배금에서 빼기 (기본)</th><td>등록가 = 1인 분배금 ÷ 1.1. 판매자는 쓴 메포만큼 메소를 남겨 갖습니다.</td><td>293,939,393 메소 + 647 메포</td></tr>
+        <tr><th scope="row">판매자 부담</th><td>등록가 = 1인 분배금. 메포는 판매자가 따로 냅니다.</td><td>323,333,333 메소 + 712 메포</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:0;font-size:13px;line-height:1.7;color:#56667a">2,200은 예시 값입니다. 공식 가이드 <a href="https://maplestory.nexon.com/Guide/N23GameInformation/Articles/394" target="_blank" rel="noopener noreferrer">메이플 옥션</a> 기준: 판매 대금 수수료는 기본 5%, MVP 스페셜 등급·프리미엄PC방은 3%입니다. 다른 월드 아이템을 사면 아이템 가격의 10% 가치에 해당하는 메이플포인트를 추가 수수료로 내고(최소 10 메포), 변환 비율은 매일 오전 10시에 갱신되며 9시 55분~10시 5분에는 다른 월드 아이템을 살 수 없습니다. 메소는 내림합니다.</p>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">6. 메라이프 <span style="color:#b8421a">스타일 적용</span></h2>
+    <p style="margin:0;font-size:14px;line-height:1.7;color:#334155">메라이프의 CSS 변수를 그대로 씁니다. 사이트에 이미 있는 다크 모드 값으로 자동 전환되므로 따로 색을 정하지 않습니다. 글꼴은 Geist + Noto Sans KR, 카드는 둥근 모서리 16px·얇은 선·옅은 그림자, 입력칸은 높이 44px·모서리 8px에 단위(메소, 메포)를 오른쪽 안에 둡니다. 상단 메뉴 끝에 ‘파티격 분배’ 탭을 추가합니다.</p>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:24%">용도</th>
+        <th scope="col" style="width:22%">변수</th>
+        <th scope="col" style="width:27%">라이트</th>
+        <th scope="col" style="width:27%">다크</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">페이지 바탕 / 카드</th><td>--surface-0 / --surface-1</td><td>#f1f4f8 / #fff</td><td>#15171c / #1f2937</td></tr>
+        <tr><th scope="row">계산 영역·칩 바탕</th><td>--surface-2 / --surface-3</td><td>#f6f8fb / #e9eef5</td><td>#263243 / #374151</td></tr>
+        <tr><th scope="row">선 / 입력칸 테두리</th><td>--line / --line-strong</td><td>#e2e8f0 / #cbd5e1</td><td>#334155 / #4b5563</td></tr>
+        <tr><th scope="row">글자 (본문·보조·흐림)</th><td>--ink / --ink-muted / --ink-faint</td><td>#1e293b / #475569 / #56667a</td><td>#e8ecf2 / #b4bfcd / #94a3b8</td></tr>
+        <tr><th scope="row">강조·추가 버튼·다른 서버</th><td>--accent</td><td>#b8421a</td><td>#ff8a5c</td></tr>
+        <tr><th scope="row">같은 서버</th><td>--info</td><td>#1d4ed8</td><td>#93c5fd</td></tr>
+        <tr><th scope="row">분배 중 / 완료 / 삭제</th><td>--warning / --success / --danger</td><td>#92580a / #047857 / #b91c1c</td><td>#fcd34d / #6ee7b7 / #fca5a5</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">7. 결정된 것과 <span style="color:#b8421a">남은 결정</span></h2>
+    <table class="t">
+      <thead><tr>
+        <th scope="col" style="width:30%">결정된 것</th>
+        <th scope="col" style="width:70%">내용</th>
+      </tr></thead>
+      <tbody>
+        <tr><th scope="row">권한</th><td>로그인 기능을 넣고, admin 계정으로 로그인한 경우에만 데이터를 바꿀 수 있음: 추가·수정·삭제, 판매가 입력, 분배 체크, 정산 설정 변경. 로그인 없이는 보기와 검색만 가능</td></tr>
+        <tr><th scope="row">관리자 계정 관리</th><td>메라이프의 ‘수집 관리’ 페이지를 ‘admin’ 페이지로 바꾸고, 관리자 계정은 거기서 만들고 관리</td></tr>
+        <tr><th scope="row">다른 서버 파티원의 판매 수수료</th><td>보전하지 않음 (예시에서 실제로 285,121,211 메소를 받음)</td></tr>
+        <tr><th scope="row">파티 인원·판매자</th><td>최대 6명. 추가 모달에서 판매자 1명을 지정하고, 나머지 파티원마다 같은 서버/다른 서버를 고름</td></tr>
+        <tr><th scope="row">관세 메포 끝자리</th><td>올림 유지 (최소 10 메포)</td></tr>
+        <tr><th scope="row">관세 처리 기본값</th><td>분배금에서 빼기</td></tr>
+        <tr><th scope="row">메뉴 위치·이름</th><td>메라이프 상단 메뉴 끝 ‘파티격 분배’ 유지</td></tr>
+      </tbody>
+    </table>
+    <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.8;color:#334155">
+      <li><b>물욕템 목록</b>: 지금 목록은 공식 가이드 기준입니다. 빼거나 더할 아이템, 교환 가능 여부, 난이도별 드롭 여부는 아이콘 작업 때 함께 확인합니다.</li>
+    </ol>
+  </section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

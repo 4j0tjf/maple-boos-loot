@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>파티격 추가 모달</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#b8421a}a:hover{color:#8f3313}
+button:disabled{opacity:.45;cursor:not-allowed}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #b8421a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:760px;height:1460px;box-sizing:border-box;padding:40px;background:rgba(15,23,42,0.5);font-family:'Geist','Noto Sans KR',system-ui,sans-serif;color:#1e293b;display:flex;align-items:flex-start;justify-content:center">
+  <section role="dialog" aria-modal="true" aria-labelledby="dlg-title" style="width:680px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 20px 48px rgba(15,23,42,0.22);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid #e2e8f0">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="width:40px;height:40px;border-radius:12px;background:rgba(184,66,26,0.1);color:#b8421a;display:grid;place-items:center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <h2 id="dlg-title" style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">파티격 <span style="color:#b8421a">추가</span></h2>
+          <span style="font-size:12px;color:#56667a">저장하면 모든 사람의 목록에 바로 보입니다</span>
+        </div>
+      </div>
+      <a href="Main.dc.html" aria-label="닫기" style="width:44px;height:44px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;display:grid;place-items:center;color:#475569">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+
+    <div style="padding:20px 24px;display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="date-input" style="font-size:13px;font-weight:600">진행 날짜 <span style="font-weight:400;color:#56667a">· 기간 검색에 쓰입니다</span></label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input id="date-input" type="date" value="{{date}}" onChange="{{onDate}}" style="min-height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:15px;color:#1e293b;background:#fff">
+          <span style="font-size:14px;font-weight:600;color:#475569">{{weekday}}</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="member-input" style="font-size:13px;font-weight:600">파티원 <span style="font-weight:400;color:#56667a">{{memberCount}}/6명 · {{memberSummary}}</span></label>
+        <input id="member-input" type="text" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" disabled="{{full}}" placeholder="{{memberPlaceholder}}" autocomplete="off" style="min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:15px;color:#1e293b;background:#fff">
+        <span style="font-size:12px;color:#56667a">Enter마다 목록에 추가됩니다(같은 이름은 한 번만, 최대 6명). 처음 넣은 사람이 판매자가 되며, 판매자는 다른 사람으로 바꿀 수 있습니다.</span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{members}}" as="m" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 4px 4px 12px;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:10px;{{m.rowStyle}}">
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.name}}</span>
+              <button type="button" onClick="{{m.makeSeller}}" aria-pressed="{{m.sellerPressed}}" aria-label="{{m.sellerLabel}}" style="min-height:32px;padding:0 10px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;{{m.sellerStyle}}">{{m.sellerText}}</button>
+              <sc-if value="{{m.notSeller}}" hint-placeholder-val="{{ true }}">
+                <div role="radiogroup" aria-label="{{m.serverLabel}}" style="display:flex;gap:2px;padding:2px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb">
+                  <button type="button" role="radio" aria-checked="{{m.sameChecked}}" onClick="{{m.setSame}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:12px;cursor:pointer;{{m.sameStyle}}">같은 서버</button>
+                  <button type="button" role="radio" aria-checked="{{m.otherChecked}}" onClick="{{m.setOther}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:12px;cursor:pointer;{{m.otherStyle}}">다른 서버</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{m.isSeller}}" hint-placeholder-val="{{ false }}">
+                <span style="padding:0 8px;font-size:12px;color:#56667a">분배하는 사람</span>
+              </sc-if>
+              <button type="button" onClick="{{m.remove}}" aria-label="{{m.removeLabel}}" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span id="boss-label" style="font-size:13px;font-weight:600">보스 <span style="font-weight:400;color:#56667a">· 그란디스 보스, 세렌부터</span></span>
+        <div role="radiogroup" aria-labelledby="boss-label" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+          <sc-for list="{{bosses}}" as="b" hint-placeholder-count="9">
+            <button type="button" role="radio" aria-checked="{{b.checked}}" onClick="{{b.pick}}" style="min-height:58px;padding:8px 12px;border-radius:12px;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;{{b.style}}">
+              <span style="font-size:14px;font-weight:600">{{b.name}}</span>
+              <span style="font-size:12px;opacity:.85">{{b.meta}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{hasBoss}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span id="diff-label" style="font-size:13px;font-weight:600">난이도 <span style="font-weight:400;color:#56667a">· 선택 · 기록용</span></span>
+          <div role="group" aria-labelledby="diff-label" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb;align-self:flex-start">
+            <sc-for list="{{diffs}}" as="d" hint-placeholder-count="3">
+              <button type="button" onClick="{{d.pick}}" aria-pressed="{{d.checked}}" style="min-height:36px;padding:0 14px;border:0;border-radius:6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;{{d.style}}">{{d.name}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600">획득한 물욕템 <span style="font-weight:400;color:#56667a">{{itemCount}}개 선택 · 여러 개 선택 가능</span></span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+              <button type="button" onClick="{{it.toggle}}" aria-pressed="{{it.checked}}" style="display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 14px 4px 4px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer;{{it.style}}">
+                <sc-if value="{{it.hasIcon}}" hint-placeholder-val="{{ true }}">
+                  <span style="width:40px;height:40px;border-radius:8px;background:#f6f8fb;display:grid;place-items:center"><img src="{{it.icon}}" alt="" style="max-width:38px;max-height:38px"></span>
+                </sc-if>
+                <sc-if value="{{it.noIcon}}" hint-placeholder-val="{{ false }}">
+                  <span title="아이콘 준비 중" style="width:40px;height:40px;box-sizing:border-box;border-radius:8px;border:1px dashed #cbd5e1;background:#fff;display:grid;place-items:center;color:#94a3b8">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4-4 4 4 3-3 5 5"/></svg>
+                  </span>
+                </sc-if>
+                <span>{{it.name}}</span>
+                <span aria-hidden="true" style="font-weight:700">{{it.mark}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <span style="font-size:12px;color:#56667a">공식 가이드 ‘보스별 주요 보상’ 중 물욕템 후보만 추린 목록입니다. 점선 칸은 아이콘 자리이며, 아이콘은 나중에 따로 채웁니다.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{noBoss}}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;padding:14px 16px;border-radius:12px;background:#f6f8fb;font-size:14px;color:#475569">보스를 고르면 그 보스의 물욕템 목록이 나타납니다.</p>
+      </sc-if>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 24px;border-top:1px solid #e2e8f0;background:#f6f8fb;border-radius:0 0 16px 16px">
+      <p style="margin:0;flex:1;font-size:12px;color:#56667a">{{hint}}</p>
+      <a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;font-size:14px;font-weight:500;color:#475569;text-decoration:none">취소</a>
+      <button type="button" disabled="{{addDisabled}}" style="min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#b8421a;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer">추가</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":1460}}'>
+var BOSSES = [
+  { id: 'seren', name: '선택받은 세렌', level: 260, diffs: ['노멀', '하드', '익스트림'], items: ['미트라의 분노 선택 상자', '미트라의 코어 젬스톤', '데이브레이크 펜던트', '익셉셔널 해머 (얼굴장식)'] },
+  { id: 'kalos', name: '감시자 칼로스', level: 265, diffs: ['이지', '노멀', '카오스', '익스트림'], items: ['남겨진 칼로스의 의지', '남겨진 칼로스의 의지 조각', '의지의 에테르넬 방어구 상자', '익셉셔널 해머 (눈장식)', '니키로이드'] },
+  { id: 'adversary', name: '최초의 대적자', level: 270, diffs: ['이지', '노멀', '하드', '익스트림'], items: ['불멸의 유산', '이어진 고대의 결의', '고대의 에테르넬 방어구 상자', '익셉셔널 해머 (훈장)', '대적자로이드'] },
+  { id: 'kaling', name: '카링', level: 275, diffs: ['이지', '노멀', '하드', '익스트림'], items: ['뒤엉킨 흉수의 고리', '흉수의 에테르넬 방어구 상자', '혼돈의 칠흑 장신구 상자', '익셉셔널 해머 (귀고리)', '카링로이드'] },
+  { id: 'bellona', name: '벨로나', level: 280, diffs: ['이지', '노멀', '하드'], items: ['굶주리는 핏빛 원혼', '저주받은 원혼의 잔재', '광기의 에테르넬 방어구 상자', '혼돈의 칠흑 장신구 상자', '벨로나로이드'] },
+  { id: 'star', name: '찬란한 흉성', level: 280, diffs: ['노멀', '하드'], items: ['황홀한 악몽', '황홀한 환상의 단편', '황홀한 환상의 단편 조각', '환상의 에테르넬 방어구 상자', '혼돈의 칠흑 장신구 상자', '흉성 로이드'] },
+  { id: 'limbo', name: '림보', level: 285, diffs: ['노멀', '하드', '익스트림'], items: ['근원의 속삭임', '왜곡된 욕망의 결정', '욕망의 에테르넬 방어구 상자', '익셉셔널 해머 (포켓)', '혼돈의 칠흑 장신구 상자', '림보로이드'] },
+  { id: 'baldrix', name: '발드릭스', level: 290, diffs: ['노멀', '하드', '익스트림'], items: ['죽음의 맹세', '영원한 충성의 흔적', '맹세의 에테르넬 방어구 상자', '익셉셔널 해머 (펜던트)', '혼돈의 칠흑 장신구 상자', '발드릭스로이드'] },
+  { id: 'jupiter', name: '유피테르', level: 295, diffs: ['노멀', '하드'], items: ['오만의 원죄', '뒤틀린 갈망의 편린', '갈망의 에테르넬 방어구 상자', '혼돈의 칠흑 장신구 상자', '유피테르로이드'] }
+];
+var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+var CARD_ON = 'border:1px solid #1e293b;background:#1e293b;color:#f1f4f8;';
+var CARD_OFF = 'border:1px solid #e2e8f0;background:#fff;color:#1e293b;';
+var SEG_ON = 'background:#1e293b;color:#f1f4f8;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);';
+var SEG_OFF = 'background:transparent;color:#475569;';
+var ICONS = {}; // 아이콘은 서버 PC의 WZ 추출본으로 추후 채움
+var PICK_ON = 'border:1px solid #b8421a;background:#f8ece7;color:#b8421a;font-weight:600;';
+var PICK_OFF = 'border:1px solid #e2e8f0;background:#fff;color:#475569;font-weight:500;';
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { date: '2026-12-11', members: [{ name: '초코우유', server: 'same' }, { name: '바닐라라떼', server: 'same' }, { name: '새벽세시', server: 'other' }], seller: '초코우유', draft: '', bossId: 'seren', diff: '하드', picked: ['미트라의 분노 선택 상자'] };
+  }
+  addMember() {
+    var name = (this.state.draft || '').trim();
+    var list = this.state.members;
+    if (!name || list.length >= 6) return;
+    if (list.some(function (m) { return m.name === name; })) { this.setState({ draft: '' }); return; }
+    this.setState({ members: list.concat([{ name: name, server: 'same' }]), seller: this.state.seller || name, draft: '' });
+  }
+  renderVals() {
+    var s = this.state;
+    var self = this;
+    var boss = BOSSES.filter(function (b) { return b.id === s.bossId; })[0];
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.date || '');
+    var weekday = m ? WEEK[new Date(+m[1], +m[2] - 1, +m[3]).getDay()] + '요일' : '날짜를 고르세요';
+    var setServer = function (name, v) { self.setState({ members: self.state.members.map(function (x) { return x.name === name ? { name: x.name, server: v } : x; }) }); };
+    var members = s.members.map(function (mm) {
+      var name = mm.name, isSeller = name === s.seller, same = mm.server === 'same';
+      return { name: name, isSeller: isSeller, notSeller: !isSeller,
+        rowStyle: isSeller ? 'background:#f6f8fb;' : 'background:#fff;',
+        sellerText: isSeller ? '판매자' : '판매자로', sellerPressed: isSeller ? 'true' : 'false', sellerLabel: name + ' 판매자로 지정',
+        sellerStyle: isSeller ? 'border:1px solid #1e293b;background:#1e293b;color:#f1f4f8;font-weight:600;' : 'border:1px solid #e2e8f0;background:#fff;color:#475569;',
+        makeSeller: function () { self.setState({ seller: name }); },
+        serverLabel: name + ' 서버',
+        sameChecked: same ? 'true' : 'false', otherChecked: same ? 'false' : 'true',
+        sameStyle: same ? 'background:#e8eefc;color:#1d4ed8;font-weight:600;' : 'background:transparent;color:#475569;',
+        otherStyle: same ? 'background:transparent;color:#475569;' : 'background:#f8ece7;color:#b8421a;font-weight:600;',
+        setSame: function () { setServer(name, 'same'); }, setOther: function () { setServer(name, 'other'); },
+        removeLabel: name + ' 빼기',
+        remove: function () {
+          var rest = self.state.members.filter(function (x) { return x.name !== name; });
+          self.setState({ members: rest, seller: self.state.seller === name ? (rest[0] ? rest[0].name : '') : self.state.seller });
+        } };
+    });
+    var others = s.members.filter(function (x) { return x.name !== s.seller; });
+    var sameN = others.filter(function (x) { return x.server === 'same'; }).length;
+    var memberSummary = s.members.length ? '판매자 ' + (s.seller || '없음') + ' · 같은 서버 ' + sameN + '명 · 다른 서버 ' + (others.length - sameN) + '명' : '아직 없음';
+    var bosses = BOSSES.map(function (b) {
+      var on = b.id === s.bossId;
+      return { name: b.name, meta: 'Lv.' + b.level + ' · ' + b.diffs.join('/'), checked: on ? 'true' : 'false', style: on ? CARD_ON : CARD_OFF,
+        pick: function () { self.setState({ bossId: b.id, picked: [], diff: '' }); } };
+    });
+    var diffs = boss ? boss.diffs.map(function (d) {
+      var on = d === s.diff;
+      return { name: d, checked: on ? 'true' : 'false', style: on ? SEG_ON : SEG_OFF, pick: function () { self.setState({ diff: on ? '' : d }); } };
+    }) : [];
+    var items = boss ? boss.items.map(function (it) {
+      var on = s.picked.indexOf(it) >= 0;
+      return { name: it, icon: ICONS[it] || '', hasIcon: !!ICONS[it], noIcon: !ICONS[it], mark: on ? '✓' : '+', checked: on ? 'true' : 'false', style: on ? PICK_ON : PICK_OFF,
+        toggle: function () { var p = self.state.picked; self.setState({ picked: on ? p.filter(function (x) { return x !== it; }) : p.concat([it]) }); } };
+    }) : [];
+    var missing = [];
+    if (!m) missing.push('진행 날짜');
+    if (!s.members.length) missing.push('파티원');
+    if (!boss) missing.push('보스');
+    if (!s.picked.length) missing.push('물욕템');
+    return {
+      date: s.date, weekday: weekday,
+      onDate: function (e) { self.setState({ date: e.target.value }); },
+      draft: s.draft,
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      onKey: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) { e.preventDefault(); self.addMember(); } },
+      members: members, memberCount: s.members.length, memberSummary: memberSummary, full: s.members.length >= 6,
+      memberPlaceholder: s.members.length >= 6 ? '최대 6명까지 넣을 수 있어요' : '캐릭터명 입력 후 Enter',
+      bosses: bosses, hasBoss: !!boss, noBoss: !boss,
+      diffs: diffs, items: items, itemCount: s.picked.length,
+      addDisabled: missing.length > 0,
+      hint: missing.length ? missing.join(', ') + '을(를) 채우면 추가할 수 있어요' : '추가하면 목록 맨 위에 ‘판매 전’으로 들어갑니다'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>파티격 분배 — 메인</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f1f4f8}
+a{color:#b8421a}a:hover{color:#8f3313}
+.num{font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #b8421a;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family:'Geist','Noto Sans KR',system-ui,sans-serif;color:#1e293b;background:#f1f4f8;min-height:1800px;box-sizing:border-box;padding:0 0 72px">
+
+  <nav aria-label="메라이프 메뉴" style="background:rgba(255,255,255,0.9);border-bottom:1px solid #e2e8f0">
+    <div style="max-width:1500px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:4px">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto">
+        <a href="#" style="margin-right:20px;padding:14px 0;font-size:14px;font-weight:700;letter-spacing:-0.025em;color:#b8421a;text-decoration:none;white-space:nowrap">메라이프</a>
+        <a href="#" style="padding:14px 12px;font-size:14px;font-weight:500;color:#56667a;text-decoration:none;white-space:nowrap">시세 기록</a>
+        <a href="#" style="padding:14px 12px;font-size:14px;font-weight:500;color:#56667a;text-decoration:none;white-space:nowrap">admin</a>
+        <a href="#" style="padding:14px 12px;font-size:14px;font-weight:500;color:#56667a;text-decoration:none;white-space:nowrap">MVP작</a>
+        <a href="#" style="padding:14px 12px;font-size:14px;font-weight:500;color:#56667a;text-decoration:none;white-space:nowrap">회수율 추이</a>
+        <a href="#" style="padding:14px 12px;font-size:14px;font-weight:500;color:#56667a;text-decoration:none;white-space:nowrap">스케줄러</a>
+        <a href="#" aria-current="page" style="padding:14px 12px 12px;font-size:14px;font-weight:600;color:#1e293b;text-decoration:none;white-space:nowrap;border-bottom:2px solid #b8421a">파티격 분배</a>
+      </div>
+      <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;white-space:nowrap">
+          <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:999px;background:#f6f8fb;font-size:12px;font-weight:500;color:#475569">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>관리자 admin</span>
+          <button type="button" onClick="{{logout}}" style="min-height:36px;padding:0 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:#475569;cursor:pointer">로그아웃</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{viewer}}" hint-placeholder-val="{{ false }}">
+        <a href="Login.dc.html" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:#475569;text-decoration:none;white-space:nowrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>관리자 로그인</a>
+      </sc-if>
+    </div>
+  </nav>
+
+  <div style="max-width:1140px;margin:0 auto;padding:40px 24px 0;display:flex;flex-direction:column;gap:24px">
+
+    <header style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid #e2e8f0">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;font-weight:600;color:#b8421a">메라이프</span>
+        <h1 style="margin:0;font-size:30px;font-weight:800;letter-spacing:-0.025em">파티격 분배</h1>
+        <p style="margin:0;font-size:15px;color:#475569">보스 파티격에서 나온 물욕템을 기록하고, 판매가로 같은 서버·다른 서버 분배금을 계산합니다.</p>
+        <p style="margin:0;font-size:12px;color:#56667a">누구나 같은 내용을 볼 수 있고, 추가·수정·삭제·설정 변경은 관리자만 할 수 있습니다 · 마지막 변경 12월 11일 21:40</p>
+      </div>
+      <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+        <a href="CreateModal.dc.html" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;background:#b8421a;color:#fff;font-size:14px;font-weight:600;text-decoration:none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>파티격 추가</a>
+      </sc-if>
+    </header>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:24px;align-items:start">
+
+      <!-- 정산 설정 -->
+      <section aria-labelledby="set-title" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:36px;height:36px;border-radius:10px;background:rgba(184,66,26,0.1);color:#b8421a;display:grid;place-items:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          </span>
+          <h2 id="set-title" style="margin:0;flex:1;font-size:17px;font-weight:700;letter-spacing:-0.025em">정산 <span style="color:#b8421a">설정</span></h2>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#56667a">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>관리자만 변경</span>
+        </div>
+
+        <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <span id="fee-label" style="font-size:12px;font-weight:600;color:#475569">경매장 수수료</span>
+              <div role="radiogroup" aria-labelledby="fee-label" style="display:flex;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb">
+                <sc-for list="{{fees}}" as="o" hint-placeholder-count="2">
+                  <button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="flex:1;min-height:36px;border:0;border-radius:6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;{{o.style}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <span id="mode-label" style="font-size:12px;font-weight:600;color:#475569">관세 처리</span>
+              <div role="radiogroup" aria-labelledby="mode-label" style="display:flex;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb">
+                <sc-for list="{{modes}}" as="o" hint-placeholder-count="2">
+                  <button type="button" role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="flex:1;min-height:36px;border:0;border-radius:6px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;{{o.style}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <label for="rate-input" style="font-size:12px;font-weight:600;color:#475569">관세 메포 비율</label>
+            <span style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff">
+              <span style="font-size:14px;color:#56667a;white-space:nowrap">1억 메소 =</span>
+              <input id="rate-input" class="num" type="text" inputmode="numeric" value="{{rateText}}" onChange="{{onRate}}" placeholder="n,nnn" autocomplete="off" style="flex:1;min-width:0;border:0;font:inherit;font-size:16px;font-weight:600;text-align:right;color:#1e293b;background:transparent">
+              <span style="font-size:13px;color:#475569">메포</span>
+            </span>
+            <span style="font-size:12px;color:#56667a">옥션에 표시되는 값 직접 입력 · 매일 오전 10시 갱신 · 오늘 10:12 입력</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{viewer}}" hint-placeholder-val="{{ false }}">
+          <dl class="num" style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+            <div style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb;display:flex;flex-direction:column;gap:2px">
+              <dt style="font-size:12px;color:#56667a">경매장 수수료</dt>
+              <dd style="margin:0;font-size:15px;font-weight:600">{{feeLabel}}</dd>
+            </div>
+            <div style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb;display:flex;flex-direction:column;gap:2px">
+              <dt style="font-size:12px;color:#56667a">관세 처리</dt>
+              <dd style="margin:0;font-size:15px;font-weight:600">{{modeShort}}</dd>
+            </div>
+            <div style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f6f8fb;display:flex;flex-direction:column;gap:2px">
+              <dt style="font-size:12px;color:#56667a">1억 메소 =</dt>
+              <dd style="margin:0;font-size:15px;font-weight:600">{{rateText}} 메포</dd>
+            </div>
+          </dl>
+          <span style="font-size:12px;color:#56667a">메포 비율은 오늘 10:12에 입력된 값입니다.</span>
+        </sc-if>
+      </section>
+
+      <!-- 검색 (컴팩트, 2줄) -->
+      <section aria-labelledby="search-title" style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:36px;height:36px;border-radius:10px;background:rgba(184,66,26,0.1);color:#b8421a;display:grid;place-items:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          </span>
+          <h2 id="search-title" style="margin:0;flex:1;font-size:17px;font-weight:700;letter-spacing:-0.025em">파티격 <span style="color:#b8421a">검색</span></h2>
+          <button type="button" onClick="{{reset}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:500;color:#475569;cursor:pointer;text-decoration:underline">조건 초기화</button>
+        </div>
+
+        <!-- 1줄: 기간 · 보스 -->
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <div style="position:relative">
+            <button type="button" aria-haspopup="dialog" aria-expanded="{{dateOpen}}" onClick="{{toggleDate}}" style="width:100%;min-height:44px;padding:0 12px;border:1px solid {{dateBorder}};border-radius:8px;background:#fff;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+              <span class="num" style="flex:1;min-width:0;font-size:13px;font-weight:500;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{dateLabel}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <sc-if value="{{dateOpenB}}" hint-placeholder-val="{{ false }}">
+              <div role="dialog" aria-label="기간 선택" style="position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:440px;box-sizing:border-box;padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,0.16);display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <sc-for list="{{presets}}" as="p" hint-placeholder-count="4">
+                    <button type="button" onClick="{{p.pick}}" style="min-height:32px;padding:0 12px;border-radius:999px;font:inherit;font-size:12px;cursor:pointer;{{p.style}}">{{p.label}}</button>
+                  </sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end">
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#475569">시작일
+                    <input type="date" value="{{from}}" onChange="{{onFrom}}" style="min-height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px;font-weight:400;color:#1e293b">
+                  </label>
+                  <span aria-hidden="true" style="padding-bottom:10px;color:#56667a">~</span>
+                  <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#475569">종료일
+                    <input type="date" value="{{to}}" onChange="{{onTo}}" style="min-height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px;font-weight:400;color:#1e293b">
+                  </label>
+                </div>
+                <div style="display:flex;justify-content:flex-end">
+                  <button type="button" onClick="{{closeAll}}" style="min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#1e293b;color:#f1f4f8;font:inherit;font-size:13px;font-weight:600;cursor:pointer">적용</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+
+          <div style="position:relative">
+            <button type="button" aria-haspopup="listbox" aria-expanded="{{bossOpen}}" onClick="{{toggleBoss}}" style="width:100%;min-height:44px;padding:0 12px;border:1px solid {{bossBorder}};border-radius:8px;background:#fff;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg>
+              <span style="flex:1;min-width:0;font-size:13px;font-weight:500;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{bossLabel}}</span>
+              <sc-if value="{{bossCountShown}}" hint-placeholder-val="{{ false }}">
+                <span style="min-width:20px;padding:0 6px;border-radius:999px;background:#b8421a;color:#fff;font-size:11px;font-weight:600;line-height:20px;text-align:center">{{bossCount}}</span>
+              </sc-if>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <sc-if value="{{bossOpenB}}" hint-placeholder-val="{{ false }}">
+              <div role="listbox" aria-multiselectable="true" aria-label="보스 선택" style="position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:280px;box-sizing:border-box;padding:6px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,0.16);display:flex;flex-direction:column">
+                <sc-for list="{{bosses}}" as="b" hint-placeholder-count="9">
+                  <button type="button" role="option" aria-selected="{{b.pressed}}" onClick="{{b.toggle}}" style="min-height:38px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;{{b.rowStyle}}">
+                    <span style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;display:grid;place-items:center;{{b.boxStyle}}">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+                    </span>
+                    <span style="flex:1">{{b.label}}</span>
+                    <span style="font-size:11px;color:#56667a">Lv.{{b.level}}</span>
+                  </button>
+                </sc-for>
+                <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 4px 2px;border-top:1px solid #e2e8f0">
+                  <button type="button" onClick="{{clearBoss}}" style="min-height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;color:#475569;cursor:pointer">선택 해제</button>
+                  <button type="button" onClick="{{closeAll}}" style="min-height:32px;padding:0 14px;border:0;border-radius:999px;background:#1e293b;color:#f1f4f8;font:inherit;font-size:12px;font-weight:600;cursor:pointer">적용</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- 2줄: 파티원명 · 상태 -->
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px;padding:4px 8px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;background:#fff">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 2px"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+            <sc-for list="{{names}}" as="n" hint-placeholder-count="1">
+              <span style="display:inline-flex;align-items:center;min-height:28px;padding:0 0 0 8px;border-radius:6px;background:#e9eef5;font-size:12px;font-weight:500">{{n.name}}
+                <button type="button" onClick="{{n.remove}}" aria-label="{{n.removeLabel}}" style="width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </span>
+            </sc-for>
+            <input type="text" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="파티원명 입력 후 Enter" aria-label="파티원명 (Enter로 여러 명 추가)" autocomplete="off" style="flex:1;min-width:120px;min-height:28px;border:0;font:inherit;font-size:13px;color:#1e293b;background:transparent">
+          </div>
+          <div style="position:relative">
+            <button type="button" aria-haspopup="listbox" aria-expanded="{{statusOpen}}" onClick="{{toggleStatus}}" style="width:100%;min-height:44px;padding:0 10px 0 12px;border:1px solid {{statusBorder}};border-radius:8px;background:#fff;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left">
+              <span style="flex:1;min-width:0;font-size:13px;font-weight:500;color:#1e293b;white-space:nowrap">{{statusLabel}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#56667a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <sc-if value="{{statusOpenB}}" hint-placeholder-val="{{ false }}">
+              <div role="listbox" aria-label="상태 선택" style="position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:160px;box-sizing:border-box;padding:6px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,0.16);display:flex;flex-direction:column">
+                <sc-for list="{{statuses}}" as="o" hint-placeholder-count="4">
+                  <button type="button" role="option" aria-selected="{{o.checked}}" onClick="{{o.pick}}" style="min-height:38px;padding:0 10px;border:0;border-radius:6px;font:inherit;font-size:13px;cursor:pointer;text-align:left;{{o.rowStyle}}">{{o.label}}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between">
+      <h2 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.025em">파티격 목록 <span role="status" style="font-size:14px;font-weight:500;color:#56667a">· {{resultCount}}건 · {{filterSummary}}</span></h2>
+      <span style="font-size:12px;color:#56667a">최근 진행일 순 · 카드의 이름과 금액은 예시 값</span>
+    </div>
+
+    <!-- 카드 A: 분배 중 -->
+    <sc-if value="{{showA}}" hint-placeholder-val="{{ true }}">
+    <article style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:20px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#fdf3e3;color:#92580a">분배 중</span>
+            <span class="num" style="font-size:13px;color:#56667a">2026.12.11 (금)</span>
+          </div>
+          <h3 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.025em">선택받은 세렌 <span style="font-size:14px;font-weight:500;color:#475569">하드</span></h3>
+        </div>
+        <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:8px">
+            <a href="CreateModal.dc.html" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:#1e293b;text-decoration:none">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>수정</a>
+            <a href="DeleteConfirm.dc.html" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #f3c7c7;border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:#b91c1c;text-decoration:none">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>삭제</a>
+          </div>
+        </sc-if>
+      </div>
+
+      <section aria-label="파티원" style="display:flex;flex-direction:column;gap:8px">
+        <h4 style="margin:0;font-size:13px;font-weight:600;color:#475569">파티원 3명 · 분배 체크 1/2</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;background:#1e293b;color:#f1f4f8;font-size:14px"><input type="checkbox" checked disabled="{{viewer}}" aria-label="판매자 본인" style="accent-color:#f1f4f8">초코우유 <span style="font-size:12px;opacity:.8">판매자</span></label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #e2e8f0;background:#f6f8fb;font-size:14px"><input type="checkbox" checked disabled="{{viewer}}" style="accent-color:#1d4ed8">바닐라라떼 <span style="font-size:12px;color:#1d4ed8;font-weight:600">같은 서버</span></label>
+          <label style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #e2e8f0;background:#f6f8fb;font-size:14px"><input type="checkbox" disabled="{{viewer}}" style="accent-color:#b8421a">새벽세시 <span style="font-size:12px;color:#b8421a;font-weight:600">다른 서버</span></label>
+        </div>
+      </section>
+
+      <section aria-label="물욕템과 판매가" style="display:flex;flex-direction:column;gap:8px">
+        <h4 style="margin:0;font-size:13px;font-weight:600;color:#475569">획득한 물욕템 2개 · 판매가 입력 {{pricedCount}}/2</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:46px;padding:8px 10px 8px 8px;border:1px solid #e2e8f0;border-radius:12px">
+          <span style="display:flex;align-items:center;gap:12px"><span title="아이콘 준비 중" style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:8px;border:1px dashed #cbd5e1;background:#fff;display:grid;place-items:center;color:#94a3b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4-4 4 4 3-3 5 5"/></svg></span><span style="font-size:15px;font-weight:600">미트라의 분노 선택 상자</span></span>
+          <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+            <span style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff">
+              <input class="num" type="text" inputmode="numeric" value="{{priceText}}" onChange="{{onPrice}}" placeholder="판매가 입력" aria-label="미트라의 분노 선택 상자 판매가" style="width:150px;border:0;font:inherit;font-size:16px;font-weight:600;text-align:right;color:#1e293b;background:transparent">
+              <span style="font-size:13px;color:#475569">메소</span>
+            </span>
+          </sc-if>
+          <sc-if value="{{viewer}}" hint-placeholder-val="{{ false }}">
+            <span class="num" style="padding-right:6px;font-size:16px;font-weight:600">{{priceText}} <span style="font-size:13px;font-weight:400;color:#475569">메소</span></span>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:46px;padding:8px 10px 8px 8px;border:1px dashed #cbd5e1;border-radius:12px;background:#f6f8fb">
+          <span style="display:flex;align-items:center;gap:12px"><span title="아이콘 준비 중" style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:8px;border:1px dashed #cbd5e1;background:#fff;display:grid;place-items:center;color:#94a3b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4-4 4 4 3-3 5 5"/></svg></span><span style="font-size:15px;font-weight:600">익셉셔널 해머 (얼굴장식) <span style="font-size:13px;font-weight:400;color:#56667a">· 아직 판매 전</span></span></span>
+          <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+            <span style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff">
+              <input class="num" type="text" inputmode="numeric" placeholder="판매 후 입력" aria-label="익셉셔널 해머 (얼굴장식) 판매가" style="width:150px;border:0;font:inherit;font-size:16px;text-align:right;background:transparent">
+              <span style="font-size:13px;color:#475569">메소</span>
+            </span>
+          </sc-if>
+        </div>
+      </section>
+
+      <sc-if value="{{hasPrice}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="분배 계산" style="display:flex;flex-direction:column;gap:16px;padding:20px;border:1px solid #e2e8f0;border-radius:12px;background:#f6f8fb">
+        <ol class="num" style="margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#475569">
+          <li style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">판매가 <b style="color:#1e293b">{{P}}</b></li>
+          <li aria-hidden="true">→</li>
+          <li style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">수수료 {{feeLabel}} <b style="color:#b91c1c">−{{feeAmt}}</b></li>
+          <li aria-hidden="true">→</li>
+          <li style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">실수령 <b style="color:#1e293b">{{R}}</b></li>
+          <li aria-hidden="true">→</li>
+          <li style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">÷ 3명 = 1인 분배금 <b style="color:#1e293b">{{S}}</b></li>
+        </ol>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:600;color:#1d4ed8">같은 서버 파티원에게 줄 금액 <span style="font-weight:400;color:#56667a">· 바닐라라떼</span></span>
+            <span class="num" style="font-size:30px;font-weight:800;letter-spacing:-0.025em;color:#1d4ed8">{{S}} <span style="font-size:14px;font-weight:600;color:#475569">메소</span></span>
+          </div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:13px;font-weight:600;color:#b8421a">다른 서버 파티원 옥션 등록가 <span style="font-weight:400;color:#56667a">· 새벽세시</span></span>
+            <span class="num" style="font-size:30px;font-weight:800;letter-spacing:-0.025em;color:#b8421a">{{L}} <span style="font-size:14px;font-weight:600;color:#475569">메소</span></span>
+            <span class="num" style="font-size:13px;color:#475569">관세 <b style="color:#1e293b">{{tariffMp}}</b> <span style="color:#56667a">({{tariffMeso}} 메소 가치)</span></span>
+          </div>
+        </div>
+      </section>
+      </sc-if>
+      <sc-if value="{{noPrice}}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0;padding:14px 16px;border-radius:12px;background:#f6f8fb;font-size:14px;color:#475569">판매가를 입력하면 같은 서버 분배금과 다른 서버 옥션 등록가·관세 메포가 바로 계산됩니다.</p>
+      </sc-if>
+    </article>
+    </sc-if>
+
+    <!-- 카드 B: 판매 전 -->
+    <sc-if value="{{showB}}" hint-placeholder-val="{{ true }}">
+    <article style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px #0f172a0a,0 4px 16px #0f172a0f;padding:24px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#e9eef5;color:#475569">판매 전</span>
+            <span class="num" style="font-size:13px;color:#56667a">2026.12.10 (목)</span>
+          </div>
+          <h3 style="margin:0;font-size:20px;font-weight:700;letter-spacing:-0.025em">카링 <span style="font-size:14px;font-weight:500;color:#475569">노멀</span></h3>
+        </div>
+        <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:8px">
+            <a href="CreateModal.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:#1e293b;text-decoration:none">수정</a>
+            <a href="DeleteConfirm.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #f3c7c7;border-radius:8px;background:#fff;font-size:13px;font-weight:500;color:#b91c1c;text-decoration:none">삭제</a>
+          </div>
+        </sc-if>
+      </div>
+      <p style="margin:0;font-size:14px;color:#475569">파티원 3명 · 빵야빵야, 초코우유, 새벽세시</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:46px;padding:8px 10px 8px 8px;border:1px dashed #cbd5e1;border-radius:12px;background:#f6f8fb">
+        <span style="display:flex;align-items:center;gap:12px"><span title="아이콘 준비 중" style="width:40px;height:40px;flex:none;box-sizing:border-box;border-radius:8px;border:1px dashed #cbd5e1;background:#fff;display:grid;place-items:center;color:#94a3b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4-4 4 4 3-3 5 5"/></svg></span><span style="font-size:15px;font-weight:600">뒤엉킨 흉수의 고리 <span style="font-size:13px;font-weight:400;color:#56667a">· 아직 판매 전</span></span></span>
+        <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+          <span style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff">
+            <input class="num" type="text" inputmode="numeric" placeholder="판매 후 입력" aria-label="뒤엉킨 흉수의 고리 판매가" style="width:150px;border:0;font:inherit;font-size:16px;text-align:right;background:transparent">
+            <span style="font-size:13px;color:#475569">메소</span>
+          </span>
+        </sc-if>
+      </div>
+    </article>
+    </sc-if>
+
+    <!-- 카드 C: 완료 (접힘) -->
+    <sc-if value="{{showC}}" hint-placeholder-val="{{ true }}">
+    <article style="background:#f6f8fb;border:1px solid #e2e8f0;border-radius:16px;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">
+        <span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#e3f3ec;color:#047857">완료</span>
+        <span class="num" style="font-size:13px;color:#56667a">2026.12.07 (월)</span>
+        <h3 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.025em">감시자 칼로스 <span style="font-size:13px;font-weight:500;color:#475569">카오스</span></h3>
+        <span class="num" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#475569">남겨진 칼로스의 의지 · 4명 · 1인 분배금 606,250,000</span>
+      </div>
+      <button type="button" aria-expanded="false" style="min-height:44px;padding:0 14px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:#1e293b;cursor:pointer">펼치기</button>
+    </article>
+    </sc-if>
+
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:40px 24px;border:1px dashed #cbd5e1;border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+        <p style="margin:0;font-size:15px;font-weight:600">조건에 맞는 파티격이 없습니다</p>
+        <p style="margin:0;font-size:13px;color:#56667a">기간·보스·파티원 조건을 줄여 보세요.</p>
+        <button type="button" onClick="{{reset}}" style="min-height:40px;padding:0 16px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font:inherit;font-size:13px;font-weight:500;color:#475569;cursor:pointer">조건 초기화</button>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1800}}'>
+var TODAY = '2026-12-11';
+var BOSSES = [
+  { id: 'seren', label: '선택받은 세렌', level: 260 }, { id: 'kalos', label: '감시자 칼로스', level: 265 }, { id: 'adversary', label: '최초의 대적자', level: 270 },
+  { id: 'kaling', label: '카링', level: 275 }, { id: 'bellona', label: '벨로나', level: 280 }, { id: 'star', label: '찬란한 흉성', level: 280 },
+  { id: 'limbo', label: '림보', level: 285 }, { id: 'baldrix', label: '발드릭스', level: 290 }, { id: 'jupiter', label: '유피테르', level: 295 }
+];
+var PARTIES = [
+  { id: 'A', date: '2026-12-11', boss: 'seren', status: '분배 중', members: ['초코우유', '바닐라라떼', '새벽세시'] },
+  { id: 'B', date: '2026-12-10', boss: 'kaling', status: '판매 전', members: ['빵야빵야', '초코우유', '새벽세시'] },
+  { id: 'C', date: '2026-12-07', boss: 'kalos', status: '완료', members: ['초코우유', '바닐라라떼', '빵야빵야', '달빛소나타'] }
+];
+var PRESETS = [
+  { label: '오늘', from: '2026-12-11', to: '2026-12-11' },
+  { label: '최근 7일', from: '2026-12-05', to: '2026-12-11' },
+  { label: '이번 달', from: '2026-12-01', to: '2026-12-11' },
+  { label: '전체 기간', from: '', to: '' }
+];
+var SEG_ON = 'background:#1e293b;color:#f1f4f8;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);';
+var SEG_OFF = 'background:transparent;color:#475569;';
+var CHIP_ON = 'border:1px solid #b8421a;background:#f8ece7;color:#b8421a;font-weight:600;';
+var CHIP_OFF = 'border:1px solid #e2e8f0;background:#fff;color:#475569;font-weight:500;';
+function digits(t) { return String(t || '').replace(/[^0-9]/g, ''); }
+function fmt(n) { return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function dot(d) { return d ? d.replace(/-/g, '.') : ''; }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { admin: true, fee: 3, rateText: '2,200', mode: 'deduct', priceText: '1,000,000,000',
+      open: '', from: '', to: '', bosses: [], names: [], draft: '', status: '전체' };
+  }
+  addName() {
+    var n = (this.state.draft || '').trim();
+    if (!n) return;
+    this.setState({ names: this.state.names.indexOf(n) >= 0 ? this.state.names : this.state.names.concat([n]), draft: '' });
+  }
+  renderVals() {
+    var s = this.state, self = this;
+    var seg = function (opts, cur, key) {
+      return opts.map(function (o) {
+        var on = o.v === cur;
+        return { label: o.label, checked: on ? 'true' : 'false', style: on ? SEG_ON : SEG_OFF, pick: function () { var x = {}; x[key] = o.v; self.setState(x); } };
+      });
+    };
+    var toggleOpen = function (k) { return function () { self.setState({ open: self.state.open === k ? '' : k }); }; };
+    // 계산 (카드 A)
+    var P = parseInt(digits(s.priceText) || '0', 10);
+    var rate = parseInt(digits(s.rateText) || '0', 10);
+    var f = s.fee;
+    var R = Math.floor(P * (100 - f) / 100);
+    var S = Math.floor(R / 3);
+    var L = s.mode === 'deduct' ? Math.floor(S / 1.1) : S;
+    var tariff = L * 0.1;
+    var mp = rate > 0 ? Math.max(10, Math.ceil(tariff * rate / 100000000)) : 0;
+    // 검색
+    var names = s.names;
+    var match = function (p) {
+      if (s.from && p.date < s.from) return false;
+      if (s.to && p.date > s.to) return false;
+      if (s.bosses.length && s.bosses.indexOf(p.boss) < 0) return false;
+      if (s.status !== '전체' && p.status !== s.status) return false;
+      for (var i = 0; i < names.length; i++) {
+        var q = names[i].toLowerCase();
+        if (!p.members.some(function (m) { return m.toLowerCase().indexOf(q) >= 0; })) return false;
+      }
+      return true;
+    };
+    var shown = {}; var count = 0;
+    PARTIES.forEach(function (p) { shown[p.id] = match(p); if (shown[p.id]) count++; });
+    var picked = BOSSES.filter(function (b) { return s.bosses.indexOf(b.id) >= 0; });
+    var dateLabel = s.from || s.to ? (dot(s.from) || '처음') + ' ~ ' + (dot(s.to) || '오늘') : '전체 기간';
+    var bossLabel = !picked.length ? '보스 전체' : picked.length === 1 ? picked[0].label : picked[0].label + ' 외 ' + (picked.length - 1);
+    var summary = [];
+    if (s.from || s.to) summary.push(dateLabel);
+    if (picked.length) summary.push(picked.map(function (b) { return b.label; }).join('·'));
+    if (names.length) summary.push('파티원 ' + names.join('·'));
+    if (s.status !== '전체') summary.push(s.status);
+    return {
+      admin: s.admin, viewer: !s.admin,
+      logout: function () { self.setState({ admin: false }); },
+      fees: seg([{ v: 3, label: '3%' }, { v: 5, label: '5%' }], s.fee, 'fee'),
+      modes: seg([{ v: 'deduct', label: '분배금에서 빼기' }, { v: 'burden', label: '판매자 부담' }], s.mode, 'mode'),
+      modeShort: s.mode === 'deduct' ? '분배금에서 빼기' : '판매자 부담',
+      rateText: s.rateText || '미입력',
+      onRate: function (e) { var d = digits(e.target.value); self.setState({ rateText: d ? fmt(parseInt(d, 10)) : '' }); },
+      priceText: s.priceText,
+      onPrice: function (e) { var d = digits(e.target.value); self.setState({ priceText: d ? fmt(parseInt(d, 10)) : '' }); },
+      hasPrice: P > 0, noPrice: !(P > 0), pricedCount: P > 0 ? 1 : 0,
+      feeLabel: f + '%', P: fmt(P), feeAmt: fmt(P - R), R: fmt(R), S: fmt(S), L: fmt(L),
+      tariffMeso: fmt(tariff), tariffMp: rate > 0 ? fmt(mp) + ' 메포' : '메포 비율 입력 필요',
+      // 기간
+      dateOpen: s.open === 'date' ? 'true' : 'false', dateOpenB: s.open === 'date', toggleDate: toggleOpen('date'),
+      dateBorder: s.open === 'date' || s.from || s.to ? '#b8421a' : '#cbd5e1',
+      dateLabel: dateLabel, from: s.from, to: s.to,
+      onFrom: function (e) { self.setState({ from: e.target.value }); },
+      onTo: function (e) { self.setState({ to: e.target.value }); },
+      presets: PRESETS.map(function (p) { var on = p.from === s.from && p.to === s.to; return { label: p.label, style: on ? CHIP_ON : CHIP_OFF, pick: function () { self.setState({ from: p.from, to: p.to }); } }; }),
+      // 보스
+      bossOpen: s.open === 'boss' ? 'true' : 'false', bossOpenB: s.open === 'boss', toggleBoss: toggleOpen('boss'),
+      bossBorder: s.open === 'boss' || picked.length ? '#b8421a' : '#cbd5e1',
+      bossLabel: bossLabel, bossCount: picked.length, bossCountShown: picked.length > 1,
+      bosses: BOSSES.map(function (b) {
+        var on = s.bosses.indexOf(b.id) >= 0;
+        return { label: b.label, level: b.level, pressed: on ? 'true' : 'false',
+          rowStyle: on ? 'background:#f8ece7;color:#b8421a;font-weight:600;' : 'background:transparent;color:#1e293b;',
+          boxStyle: on ? 'background:#b8421a;border:1px solid #b8421a;' : 'background:#fff;border:1px solid #cbd5e1;',
+          toggle: function () { var l = self.state.bosses; self.setState({ bosses: on ? l.filter(function (x) { return x !== b.id; }) : l.concat([b.id]) }); } };
+      }),
+      clearBoss: function () { self.setState({ bosses: [] }); },
+      closeAll: function () { self.setState({ open: '' }); },
+      // 상태
+      statusOpen: s.open === 'status' ? 'true' : 'false', statusOpenB: s.open === 'status', toggleStatus: toggleOpen('status'),
+      statusBorder: s.open === 'status' || s.status !== '전체' ? '#b8421a' : '#cbd5e1',
+      statusLabel: s.status === '전체' ? '상태 전체' : s.status,
+      statuses: ['전체', '판매 전', '분배 중', '완료'].map(function (v) {
+        var on = v === s.status;
+        return { label: v === '전체' ? '상태 전체' : v, checked: on ? 'true' : 'false',
+          rowStyle: on ? 'background:#f8ece7;color:#b8421a;font-weight:600;' : 'background:transparent;color:#1e293b;',
+          pick: function () { self.setState({ status: v, open: '' }); } };
+      }),
+      // 파티원명
+      names: names.map(function (n) { return { name: n, removeLabel: n + ' 조건 빼기', remove: function () { self.setState({ names: self.state.names.filter(function (x) { return x !== n; }) }); } }; }),
+      draft: s.draft,
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      onKey: function (e) {
+        if (e.nativeEvent && e.nativeEvent.isComposing) return;
+        if (e.key === 'Enter') { e.preventDefault(); self.addName(); }
+        else if (e.key === 'Backspace' && !self.state.draft && self.state.names.length) { self.setState({ names: self.state.names.slice(0, -1) }); }
+      },
+      resultCount: count, filterSummary: summary.length ? summary.join(' · ') : '전체',
+      reset: function () { self.setState({ from: '', to: '', bosses: [], names: [], draft: '', status: '전체', open: '' }); },
+      showA: shown.A, showB: shown.B, showC: shown.C, empty: count === 0
+    };
+  }
+}
+</script>
+</body>
+</html>
