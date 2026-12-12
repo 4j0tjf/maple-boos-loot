@@ -110,7 +110,7 @@
 }
 .boss-loot button.danger,
 .loot-dialog button.danger,
-[role="alert"] {
+.boss-loot [role="alert"] {
   color: var(--danger);
 }
 .loot-form label:not(:has(input[type="checkbox"], input[type="radio"])),
@@ -216,6 +216,39 @@
 }
 .loot-list-title {
   justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.loot-search-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.loot-search-title button {
+  font-size: 13px;
+}
+.loot-progress,
+.loot-breakdown {
+  color: var(--ink-muted);
+  font-size: 13px;
+  margin: 12px 0 6px;
+}
+.loot-card .loot-totals > div:nth-child(2) dd {
+  color: var(--info);
+}
+.loot-card .loot-totals > div:nth-child(3) dd {
+  color: var(--accent);
+}
+.loot-card .loot-totals small {
+  display: block;
+  font-weight: 400;
+}
+.loot-fields > *,
+.loot-columns > *,
+.loot-form > *,
+.loot-sale > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .loot-list-title span,
 .loot-state {
@@ -300,7 +333,16 @@
     padding: 16px;
   }
   .loot-sale input {
-    width: 115px;
+    width: 100%;
+  }
+  .loot-sale {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .loot-sale > :last-child {
+    grid-column: 2;
+  }
+  .loot-card header {
+    flex-wrap: wrap;
   }
   .loot-heading h1 {
     font-size: 27px;

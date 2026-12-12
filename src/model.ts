@@ -25,7 +25,7 @@ export type Settings = {
 };
 export const defaults: Settings = {
   fee: 3,
-  rate: 2200,
+  rate: 0,
   sellerPays: false,
   updated: "",
   version: 0,
@@ -89,11 +89,7 @@ export function validRaid(r: Raid) {
 }
 export function status(r: Raid) {
   if (!r.drops.some((d) => d.price !== null)) return "판매 전";
-  if (
-    r.drops.every((d) => d.price !== null) &&
-    r.members.every((m) => m.name === r.seller || m.paid)
-  )
-    return "완료";
+  if (r.members.every((m) => m.name === r.seller || m.paid)) return "완료";
   return "분배 중";
 }
 export function calculate(r: Raid, s: Settings) {
@@ -103,19 +99,31 @@ export function calculate(r: Raid, s: Settings) {
   );
   const share = Math.floor(net / r.members.length);
   const listing = s.sellerPays ? share : Number((BigInt(share) * 10n) / 11n);
-  const points = listing
-    ? Math.max(
-        10,
-        Number((BigInt(listing) * BigInt(s.rate) + 999999999n) / 1000000000n),
-      )
-    : 0;
-  return { net, share, listing, points };
+  const points =
+    listing && s.rate
+      ? Math.max(
+          10,
+          Number((BigInt(listing) * BigInt(s.rate) + 999999999n) / 1000000000n),
+        )
+      : 0;
+  const total = r.drops.reduce((sum, d) => sum + (d.price ?? 0), 0);
+  return {
+    total,
+    fee: total - net,
+    net,
+    share,
+    listing,
+    points,
+    duty: Math.floor(listing / 10),
+  };
 }
 export function koreaDate(time = Date.now()) {
   return new Date(time + 9 * 3600000).toISOString().slice(0, 10);
 }
-export function rateDay(time = Date.now()) {
-  return koreaDate(time - 10 * 3600000);
+export function rateExpired(updated: string, now = Date.now()) {
+  if (!updated) return false;
+  const day = koreaDate(Date.parse(updated) + 86400000);
+  return now >= Date.parse(day + "T10:00:00+09:00");
 }
 export function freshRaid(): Raid {
   const boss = Object.keys(catalog.bosses)[0];

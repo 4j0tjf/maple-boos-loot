@@ -49,9 +49,11 @@ export function state() {
     .prepare("SELECT data FROM raids")
     .all()
     .map((row) => JSON.parse(String(row.data)) as Raid);
-  const settings = JSON.parse(
+  const settings: Settings = JSON.parse(
     String(conn.prepare("SELECT data FROM settings WHERE id=1").get()!.data),
   );
+  // Older databases contain the example rate until the first administrator save.
+  if (!settings.updated) settings.rate = 0;
   return {
     raids: raids.reverse().sort((a, b) => b.date.localeCompare(a.date)),
     settings,
@@ -73,16 +75,15 @@ export function saveRaid(input: Raid) {
     throw new Problem(400, "기록 식별자가 올바르지 않습니다.");
   const r = { ...input, version: input.version + 1 };
   if (input.version === 0) {
-    const existing = conn
-      .prepare("SELECT data FROM raids WHERE id=?")
-      .get(r.id);
-    if (existing) {
-      if (existing.data === JSON.stringify(r)) return r;
+    const data = JSON.stringify(r);
+    const created = conn
+      .prepare("INSERT INTO raids VALUES(?,?,?) ON CONFLICT(id) DO NOTHING")
+      .run(r.id, r.version, data);
+    if (
+      !created.changes &&
+      conn.prepare("SELECT data FROM raids WHERE id=?").get(r.id)?.data !== data
+    )
       throw conflict();
-    }
-    conn
-      .prepare("INSERT INTO raids VALUES(?,?,?)")
-      .run(r.id, r.version, JSON.stringify(r));
   } else if (
     !conn
       .prepare("UPDATE raids SET version=?,data=? WHERE id=? AND version=?")
@@ -102,6 +103,8 @@ export function deleteRaid(id: string, version: number) {
 export function saveSettings(s: Settings) {
   if (
     !s ||
+    !Number.isSafeInteger(s.version) ||
+    s.version < 0 ||
     ![3, 5].includes(s.fee) ||
     !Number.isInteger(s.rate) ||
     s.rate < 1 ||

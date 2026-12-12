@@ -25,6 +25,10 @@ export function Card({
     [error, err] = useState("");
   const amounts = calculate(r, settings),
     sold = r.drops.filter((d) => d.price !== null).length;
+  const state = status(r);
+  const recipients = r.members.filter((m) => m.name !== r.seller);
+  const same = recipients.filter((m) => !m.other);
+  const other = recipients.filter((m) => m.other);
   function price(i: number, value: string) {
     if (
       value !== "" &&
@@ -60,10 +64,10 @@ export function Card({
           <span
             className={
               "loot-state state-" +
-              (status(r) === "완료" ? "done" : sold ? "active" : "wait")
+              (state === "완료" ? "done" : sold ? "active" : "wait")
             }
           >
-            {status(r)}
+            {state}
           </span>
           <button
             aria-label={expanded ? "기록 접기" : "기록 펼치기"}
@@ -82,27 +86,30 @@ export function Card({
       )}
       {expanded && (
         <>
+          <p className="loot-progress">
+            파티원 {r.members.length}명 · 분배 체크{" "}
+            {recipients.filter((m) => m.paid).length}/{recipients.length}
+          </p>
           <div className="loot-inline loot-members">
             {r.members.map((m) => (
               <label key={m.name}>
-                <input
-                  type="checkbox"
-                  checked={m.name === r.seller || m.paid}
-                  disabled={
-                    !admin ||
-                    busy ||
-                    m.name === r.seller ||
-                    sold !== r.drops.length
-                  }
-                  onChange={(e) =>
-                    save({
-                      ...r,
-                      members: r.members.map((p) =>
-                        p === m ? { ...p, paid: e.target.checked } : p,
-                      ),
-                    })
-                  }
-                />
+                {admin && m.name !== r.seller ? (
+                  <input
+                    type="checkbox"
+                    checked={m.paid}
+                    disabled={busy || !sold || !!error}
+                    onChange={(e) =>
+                      save({
+                        ...r,
+                        members: r.members.map((p) =>
+                          p === m ? { ...p, paid: e.target.checked } : p,
+                        ),
+                      })
+                    }
+                  />
+                ) : m.paid && m.name !== r.seller ? (
+                  <span aria-label="분배 완료">✓</span>
+                ) : null}
                 {m.name}{" "}
                 <small>
                   {m.name === r.seller
@@ -114,39 +121,51 @@ export function Card({
               </label>
             ))}
           </div>
-          {r.drops.map((d, i) => (
-            <div className="loot-sale" key={d.name}>
-              <Icon name={d.result || d.name} />
-              <div>
-                <strong>{d.result || d.name}</strong>
-                {d.result && <small>{d.name}</small>}
+          <div
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) commit();
+            }}
+          >
+            {r.drops.map((d, i) => (
+              <div className="loot-sale" key={d.name}>
+                <Icon name={d.result || d.name} />
+                <div>
+                  <strong>{d.result || d.name}</strong>
+                  {d.result && <small>{d.name}</small>}
+                </div>
+                {admin ? (
+                  <label>
+                    판매가 (메소)
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      disabled={busy}
+                      placeholder="판매 전"
+                      value={d.price ?? ""}
+                      onChange={(e) =>
+                        price(i, e.target.value.replaceAll(",", ""))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                    />
+                  </label>
+                ) : (
+                  <span>
+                    {d.price === null ? "판매 전" : number(d.price) + " 메소"}
+                  </span>
+                )}
               </div>
-              {admin ? (
-                <label>
-                  판매가 (메소)
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    disabled={busy}
-                    placeholder="판매 전"
-                    value={d.price ?? ""}
-                    onChange={(e) =>
-                      price(i, e.target.value.replaceAll(",", ""))
-                    }
-                    onBlur={commit}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") e.currentTarget.blur();
-                    }}
-                  />
-                </label>
-              ) : (
-                <span>
-                  {d.price === null ? "판매 전" : number(d.price) + " 메소"}
-                </span>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
           {error && <p role="alert">{error}</p>}
+          {sold > 0 && (
+            <p className="loot-breakdown">
+              판매가 {number(amounts.total)} → 수수료 {settings.fee}% −
+              {number(amounts.fee)} → 실수령 {number(amounts.net)} 메소 ÷{" "}
+              {r.members.length}명
+            </p>
+          )}
           <dl className="loot-totals">
             <div>
               <dt>
@@ -155,14 +174,27 @@ export function Card({
               <dd>{number(amounts.net)} 메소</dd>
             </div>
             <div>
-              <dt>같은 서버 · 1인 분배금</dt>
+              <dt>
+                1인 분배금
+                {same.length > 0 &&
+                  " · 같은 서버 " + same.map((m) => m.name).join(", ")}
+              </dt>
               <dd>{number(amounts.share)} 메소</dd>
             </div>
-            {r.members.some((m) => m.other) && (
+            {other.length > 0 && (
               <div>
-                <dt>다른 서버 · 옥션 등록가 / 관세</dt>
+                <dt>
+                  다른 서버 · {other.map((m) => m.name).join(", ")} · 옥션
+                  등록가 / 관세
+                </dt>
                 <dd>
-                  {number(amounts.listing)} 메소 / {number(amounts.points)} 메포
+                  {number(amounts.listing)} 메소 /{" "}
+                  {settings.rate
+                    ? number(amounts.points) + " 메포"
+                    : "비율 미입력"}
+                  {sold > 0 && (
+                    <small> ({number(amounts.duty)} 메소 가치)</small>
+                  )}
                 </dd>
               </div>
             )}
