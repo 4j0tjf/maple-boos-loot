@@ -1,10 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   catalog,
   defaults,
   freshRaid,
-  rateDay,
+  rateExpired,
   type Raid,
   type Settings,
 } from "./model";
@@ -25,6 +25,11 @@ function SettingsPanel({
   busy: boolean;
 }) {
   const [v, set] = useState(s);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
   return (
     <section className="loot-panel">
       <h2>정산 설정</h2>
@@ -81,7 +86,7 @@ function SettingsPanel({
           </div>
           <div>
             <dt>1억 메소당 메포</dt>
-            <dd>{number(s.rate)} 메포</dd>
+            <dd>{s.rate ? number(s.rate) + " 메포" : "미입력"}</dd>
           </div>
           <div>
             <dt>다른 서버 관세</dt>
@@ -89,7 +94,20 @@ function SettingsPanel({
           </div>
         </dl>
       )}
-      {(!s.updated || rateDay(Date.parse(s.updated)) !== rateDay()) && (
+      {s.updated && (
+        <p className="loot-progress">
+          메포 비율 입력 ·{" "}
+          {new Date(s.updated).toLocaleString("ko-KR", {
+            timeZone: "Asia/Seoul",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </p>
+      )}
+      {(!s.updated || rateExpired(s.updated, now)) && (
         <p className="loot-note">
           오전 10시 갱신 기준 메포 비율을 확인해 주세요.
         </p>
@@ -167,10 +185,14 @@ export default function BossLoot() {
     [name, setName] = useState("admin"),
     [pw, setPw] = useState(""),
     [filter, setFilter] = useState(empty);
+  const requestId = useRef(0);
   const refresh = useCallback(async () => {
+    const id = ++requestId.current;
     const r = await fetch("/api/boss-loot", { cache: "no-store" });
     if (!r.ok) throw Error("공유 기록을 불러오지 못했습니다.");
-    setSnap(await r.json());
+    const data = await r.json();
+    if (id !== requestId.current) return;
+    setSnap(data);
     ready(true);
   }, []);
   useEffect(() => {
@@ -193,6 +215,7 @@ export default function BossLoot() {
     };
   }, [refresh, busy, modal]);
   async function act(body: object, close = false) {
+    requestId.current++;
     work(true);
     message("");
     try {
@@ -296,6 +319,17 @@ export default function BossLoot() {
         <header className="loot-list-title">
           <h2>파티격 목록</h2>
           <span>{visible.length}건</span>
+          <span className="loot-muted">
+            {[
+              (filter.from || filter.to) &&
+                [filter.from, filter.to].join(" ~ ").replaceAll("-", "."),
+              ...filter.bosses,
+              ...filter.members,
+              filter.state,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
         </header>
         {visible.map((r) => (
           <Card
@@ -321,7 +355,7 @@ export default function BossLoot() {
           <div className="loot-panel loot-empty">
             {!loaded ? (
               "공유 기록을 불러오는 중…"
-            ) : snap.raids.length ? (
+            ) : snap.raids.length || filter !== empty ? (
               <>
                 <p>검색 조건에 맞는 파티격이 없어요.</p>
                 <button onClick={() => setFilter(empty)}>조건 초기화</button>
@@ -376,7 +410,11 @@ export default function BossLoot() {
           error={error}
           close={close}
           submit={(raid) => {
-            const changed = JSON.stringify(raid) !== JSON.stringify(selected);
+            const changed =
+              raid.seller !== selected.seller ||
+              JSON.stringify(raid.members) !==
+                JSON.stringify(selected.members) ||
+              JSON.stringify(raid.drops) !== JSON.stringify(selected.drops);
             act(
               {
                 action: "save",
@@ -395,8 +433,13 @@ export default function BossLoot() {
       {modal === "delete" && selected && (
         <Modal title="파티격 기록 삭제" close={close}>
           <p>
-            {selected.date} {selected.boss} 기록을 삭제하면 모든 파티원 목록에서
-            사라지며 복구할 수 없습니다.
+            {selected.date} · {selected.boss} {selected.level} · 파티원{" "}
+            {selected.members.length}명
+          </p>
+          <p>{selected.drops.map((d) => d.result || d.name).join(", ")}</p>
+          <p>
+            이 기록과 판매가, 분배 체크가 모든 사람의 목록에서 사라지며 복구할
+            수 없습니다.
           </p>
           {error && <p role="alert">{error}</p>}
           <footer>

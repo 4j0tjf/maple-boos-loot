@@ -81,7 +81,8 @@ export default function Accounts({ token }: { token: string }) {
           className="rounded border border-line px-3 py-2"
           aria-label="분배 관리자 비밀번호"
           type="password"
-          placeholder="비밀번호 12자 이상"
+          placeholder="비밀번호"
+          maxLength={128}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -97,9 +98,7 @@ export default function Accounts({ token }: { token: string }) {
             type="button"
             className="rounded border border-line px-3 py-2 disabled:opacity-50"
             key={action}
-            disabled={
-              busy || !name || (action !== "remove" && password.length < 12)
-            }
+            disabled={busy || !name || (action !== "remove" && !password)}
             onClick={() => act(action)}
           >
             {label}
