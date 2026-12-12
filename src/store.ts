@@ -146,10 +146,10 @@ export async function account(action: string, name: string, password: string) {
   if (
     !["create", "reset"].includes(action) ||
     typeof password !== "string" ||
-    password.length < 12 ||
+    password.length === 0 ||
     password.length > 128
   )
-    throw new Problem(400, "12~128자의 비밀번호를 입력하세요.");
+    throw new Problem(400, "비밀번호를 1~128자로 입력하세요.");
   const salt = randomBytes(16).toString("hex"),
     hash = ((await scrypt(password, salt, 64)) as Buffer).toString("hex");
   conn.exec("BEGIN IMMEDIATE");
