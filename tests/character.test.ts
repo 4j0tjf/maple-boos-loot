@@ -4,8 +4,10 @@ import { freshRaid, kor, validRaid, withServers } from "../src/model";
 import { lookupCharacter } from "../src/nexon";
 
 process.env.BOSS_LOOT_DB = ":memory:";
+// 실제 넥슨 이미지 주소처럼 1,000자가 넘는 길이로 시험한다.
 const image =
-  "https://open.api.nexon.com/static/maplestory/character/look/ABCDEF";
+  "https://open.api.nexon.com/static/maplestory/character/look/" +
+  "ABCDEF".repeat(175);
 
 test("억·만 단위 표시", () => {
   assert.equal(kor(1_000_000_000), "10억");

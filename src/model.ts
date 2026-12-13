@@ -20,9 +20,9 @@ export type CharacterInfo = {
   world: string | null;
   image: string | null;
 };
-/** 넥슨 캐릭터 이미지 주소만 받는다. */
+/** 넥슨 캐릭터 이미지 주소만 받는다. 실제 주소는 1,000자를 넘는다(2026-12 기준 약 1,100자). */
 export const IMAGE =
-  /^https:\/\/open\.api\.nexon\.com\/static\/maplestory\/[\x21-\x7e]{1,900}$/;
+  /^https:\/\/open\.api\.nexon\.com\/static\/maplestory\/[\x21-\x7e]{1,2048}$/;
 function validInfo(m: Member) {
   return (
     (m.level === undefined ||
