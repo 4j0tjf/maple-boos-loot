@@ -41,6 +41,8 @@ test("판매자와 월드가 다르면 다른 서버, 모르면 직접 고른 �
 test("캐릭터 정보는 넥슨 이미지 주소와 정상 레벨만 저장", () => {
   const base = {
     ...freshRaid(),
+    boss: "선택받은 세렌",
+    level: "하드",
     seller: "a",
     drops: [{ name: "데이브레이크 펜던트", result: "", price: null }],
   };

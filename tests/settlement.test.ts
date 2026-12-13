@@ -12,6 +12,8 @@ import { deleteRaid, saveRaid, state } from "../src/store";
 process.env.BOSS_LOOT_DB = ":memory:";
 const raid = {
   ...freshRaid(),
+  boss: "선택받은 세렌",
+  level: "하드",
   seller: "판매자",
   members: ["판매자", "같은월드", "다른월드"].map((name, i) => ({
     name,
